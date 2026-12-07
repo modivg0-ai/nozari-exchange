@@ -12,18 +12,9 @@
 <body class="auth-bg">
   <a class="back-home" href="index.html">← بازگشت به صفحه اصلی</a>
   <main class="auth-wrap">
-    <div class="auth-brand"><span class="brandmark">ن</span><h1>صرافی نظری</h1><p>ورود به پنل خدمات مشتریان</p></div>
+    <div class="auth-brand"><span class="brandmark">ن</span><h1>صرافی نظری</h1></div>
     <div class="auth-card">
-      <div class="tabs">
-        <button class="active" data-tab="login" type="button">ورود</button>
-        <button data-tab="register" type="button">ایجاد حساب</button>
-      </div>
-      <p class="muted">روش ورود را بر اساس کشور خود انتخاب کنید:</p>
-      <div class="tabs">
-        <button class="active" data-method="phone" type="button">ایران و افغانستان · پیامک</button>
-        <button data-method="email" type="button">سایر کشورها · ایمیل</button>
-      </div>
-      <form id="authForm">
+<form id="authForm">
         <div class="field">
           <label for="identity">شماره تلفن همراه با کد کشور</label>
           <input id="identity" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+989121234567 یا +93701234567" dir="ltr">
@@ -39,11 +30,11 @@
           <label for="password">رمز عبور (حداقل ۱۲ کاراکتر)</label>
           <input id="password" type="password" autocomplete="current-password" minlength="12" placeholder="رمز عبور">
         </div>
-        <button class="btn primary full" type="submit" id="authSubmit">ارسال کد ورود</button>
-        <p class="muted" id="authHint">این روش برای شماره‌های ایران و افغانستان است.</p>
+        <button class="btn primary full" type="submit" id="authSubmit">ارسال کد تأیید</button>
+        <p class="muted" id="authHint" hidden></p>
       </form>
     </div>
-    <p class="small-center">برای ایران و افغانستان از پیامک و برای سایر کشورها از ایمیل استفاده کنید.</p>
+
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
