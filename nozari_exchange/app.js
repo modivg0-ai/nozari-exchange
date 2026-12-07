@@ -63,7 +63,7 @@ if ($("#hamb")) {
   $("#hamb").onclick = () => document.querySelector(".top nav")?.classList.toggle("mobile-open");
 }
 
-// ورود و ثبت‌نام: پیامک برای ایران/افغانستان، ایمیل برای سایر کشورها
+function normalizePhone(value) {\n  let phone = String(value || "").trim().replace(/[\\s()-]/g, "");\n  if (phone.startsWith("+98") && phone.slice(3).startsWith("0")) phone = "+98" + phone.slice(4);\n  if (phone.startsWith("+93") && phone.slice(3).startsWith("0")) phone = "+93" + phone.slice(4);\n  return phone;\n}\n\n// ورود و ثبت‌نام: پیامک برای ایران/افغانستان، ایمیل برای سایر کشورها
 if ($("#authForm")) {
   let mode = "login";
   let method = "phone";
