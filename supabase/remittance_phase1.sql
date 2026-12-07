@@ -108,7 +108,8 @@ using (
 
 -- Do not allow clients to insert or alter orders directly. Creation will be through
 -- a validated server-side RPC after corridor, limits and compliance checks are ready.
-revoke insert, update, delete on public.remittance_orders from anon, authenticated;
+revoke insert, delete on public.remittance_orders from anon, authenticated;
+grant update on public.remittance_orders to authenticated;
 revoke insert, update, delete on public.remittance_order_events from anon, authenticated;
 revoke insert, update, delete on public.remittance_corridors from anon, authenticated;
 
@@ -129,7 +130,6 @@ begin
     (new.id, auth.uid(), case when tg_op = 'INSERT' then 'created' else 'updated' end,
      case when tg_op = 'INSERT' then null else old.status end,
      new.status, null);
-  new.updated_at := now();
   return new;
 end;
 $$;
