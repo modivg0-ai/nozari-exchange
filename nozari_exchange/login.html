@@ -1,1 +1,44 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b3026"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><title>ورود | صرافی نظری</title><link rel="stylesheet" href="style.css"></head><body class="auth-bg"><a class="back-home" href="index.html">← بازگشت به صفحه اصلی</a><main class="auth-wrap"><div class="auth-brand"><span class="brandmark">ن</span><h1>صرافی نظری</h1><p>ورود به پنل خدمات مشتریان</p></div><div class="auth-card"><div class="tabs"><button class="active" data-tab="login">ورود</button><button data-tab="register">ایجاد حساب</button></div><form id="authForm"><label>ایمیل</label><input id="identity" type="email" autocomplete="email" required placeholder="name@example.com"><label>رمز عبور</label><input id="password" type="password" autocomplete="current-password" required minlength="8" placeholder="حداقل ۸ نویسه"><button class="btn primary full" type="submit" id="authSubmit">ورود به حساب</button><p class="muted" id="authHint">با ایمیل ثبت‌شده و رمز عبور وارد شوید.</p></form></div><p class="small-center">ثبت‌نام با ایمیل انجام می‌شود؛ برای تأیید حساب، صندوق ایمیل خود را بررسی کنید.</p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script></body></html>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b3026">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>ورود | صرافی نظری</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-bg">
+  <a class="back-home" href="index.html">← بازگشت به صفحه اصلی</a>
+  <main class="auth-wrap">
+    <div class="auth-brand">
+      <span class="brandmark">ن</span>
+      <h1>صرافی نظری</h1>
+      <p>ورود به پنل خدمات مشتریان</p>
+    </div>
+    <div class="auth-card">
+      <div class="tabs">
+        <button class="active" data-tab="login" type="button">ورود</button>
+        <button data-tab="register" type="button">ایجاد حساب</button>
+      </div>
+      <form id="authForm">
+        <label for="identity">شماره تلفن همراه با کد کشور</label>
+        <input id="identity" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+989121234567" dir="ltr">
+        <div id="otpGroup" hidden>
+          <label for="otp">کد تأیید پیامکی</label>
+          <input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="کد پیامک‌شده" dir="ltr">
+          <button id="resendOtp" class="btn ghost full" type="button" style="margin-top:10px">ارسال دوباره کد</button>
+        </div>
+        <button class="btn primary full" type="submit" id="authSubmit">ارسال کد ورود</button>
+        <p class="muted" id="authHint">شماره تلفن خود را با کد کشور وارد کنید؛ کد ورود پیامک می‌شود.</p>
+      </form>
+    </div>
+    <p class="small-center">ورود و ثبت‌نام با شماره تلفن و کد یک‌بارمصرف پیامکی انجام می‌شود.</p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>
