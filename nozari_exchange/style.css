@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+/* Use installed system fonts to avoid waiting for a remote font on startup. */
 :root{--navy:#101b31;--navy2:#172642;--gold:#c9a45c;--gold2:#e4c783;--ink:#17243b;--muted:#788398;--line:#e9edf3;--paper:#fbfaf7;--green:#21856c;--shadow:0 22px 60px rgba(16,27,49,.09)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -151,3 +151,5 @@ input, textarea {
   -webkit-user-select: text !important;
   user-select: text !important;
 }
+
+.contact-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.profile-row[href]{text-decoration:none;cursor:pointer}.profile-row[href]:active{background:#fbfaf7}
