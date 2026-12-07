@@ -95,12 +95,17 @@ async function initializeDashboard(client) {
     event.preventDefault();
     const button = event.submitter;
     if (button) button.disabled = true;
+    const amountToman = Number($("#amount").value);
+    if (!Number.isSafeInteger(amountToman) || amountToman < 1) {
+      if (button) button.disabled = false;
+      return showError("مبلغ را به تومان و به‌صورت عدد صحیح وارد کنید.");
+    }
     const payload = {
       owner_id: currentUser.id,
       request_type: "remit",
-      amount: Number($("#amount").value),
-      currency: $("#currency").value,
-      country: $("#country").value,
+      amount: amountToman,
+      currency: "IRT",
+      country: "ایران",
       recipient: $("#recipient").value.trim(),
       recipient_phone: $("#phone").value.trim(),
       payout_method: $("#payout").value,
@@ -111,7 +116,7 @@ async function initializeDashboard(client) {
     if (insertError) return showError(insertError.message);
     event.target.reset();
     await renderMine(client);
-    showError("درخواست شما با موفقیت ثبت شد. این ثبت درخواست به معنی انتقال وجه نیست.");
+    showError("درخواست شما با موفقیت ثبت شد. مبلغ به تومان ذخیره شد؛ این ثبت درخواست به معنی پرداخت یا انتقال وجه نیست.");
   });
 
   $("#topupBtn").addEventListener("click", renderTopupForm);
@@ -144,7 +149,7 @@ async function renderMine(client) {
     header.append(title, status);
     const details = document.createElement("p");
     details.textContent = [
-      faNum(request.amount) + " " + request.currency,
+      faNum(request.amount) + " " + (request.currency === "IRT" ? "تومان" : request.currency),
       request.country,
       request.recipient,
       request.recipient_phone,
