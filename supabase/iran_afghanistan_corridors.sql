@@ -9,9 +9,9 @@ insert into public.remittance_corridors
    payout_method, provider_name, is_enabled, min_source_amount,
    legal_approval_reference, provider_contract_reference)
 values
-  ('IR-AF-CASH', 'IR', 'IRR', 'AF', 'AFN',
+  ('IR-AF-CASH', 'IR', 'IRT', 'AF', 'AFN',
    'cash_pickup', null, false, 1, null, null),
-  ('IR-AF-BANK', 'IR', 'IRR', 'AF', 'AFN',
+  ('IR-AF-BANK', 'IR', 'IRT', 'AF', 'AFN',
    'bank_deposit', null, false, 1, null, null)
 on conflict (code) do update
 set origin_country_code = excluded.origin_country_code,
