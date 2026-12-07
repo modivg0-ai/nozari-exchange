@@ -16,7 +16,18 @@ function getClient() {
   return db;
 }
 
-// دریافت لینک تأیید ایمیل از برنامه اندروید
+// جلوگیری از کپی‌کردن متن‌های برنامه؛ ورود و تایپ در کادرها همچنان فعال است.
+document.addEventListener("copy", (event) => event.preventDefault(), true);
+document.addEventListener("cut", (event) => event.preventDefault(), true);
+document.addEventListener("contextmenu", (event) => event.preventDefault(), true);
+document.addEventListener("dragstart", (event) => event.preventDefault(), true);
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && ["c", "x", "a"].includes(event.key.toLowerCase())) {
+    event.preventDefault();
+  }
+}, true);
+
+// دریافت لینک احراز هویت اندروید (برای سازگاری با نشست‌های قبلی)
 window.handleNozariAuthCallback = async function (rawUrl) {
   const client = getClient();
   if (!client) return;
@@ -24,10 +35,8 @@ window.handleNozariAuthCallback = async function (rawUrl) {
     const callbackUrl = new URL(rawUrl);
     const query = callbackUrl.searchParams;
     const fragment = new URLSearchParams(callbackUrl.hash.replace(/^#/, ""));
-
     const authError = query.get("error_description") || fragment.get("error_description");
-    if (authError) throw new Error(decodeURIComponent(authError.replace(/\+/g, " ")));
-
+    if (authError) throw new Error(decodeURIComponent(authError.replace(/\\+/g, " ")));
     const code = query.get("code");
     if (code) {
       const { error } = await client.auth.exchangeCodeForSession(code);
@@ -35,19 +44,14 @@ window.handleNozariAuthCallback = async function (rawUrl) {
     } else {
       const accessToken = fragment.get("access_token") || query.get("access_token");
       const refreshToken = fragment.get("refresh_token") || query.get("refresh_token");
-      if (!accessToken || !refreshToken) {
-        throw new Error("لینک تأیید کامل نیست. لطفاً از صفحه ورود، دوباره درخواست تأیید بدهید.");
-      }
-      const { error } = await client.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken
-      });
+      if (!accessToken || !refreshToken) throw new Error("لینک تأیید کامل نیست.");
+      const { error } = await client.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
       if (error) throw error;
     }
-    alert("ایمیل شما با موفقیت تأیید شد.");
+    alert("ورود با موفقیت انجام شد.");
     location.href = "dashboard.html";
   } catch (error) {
-    showError(error.message || "تأیید ایمیل انجام نشد. لطفاً دوباره تلاش کنید.");
+    showError(error.message || "ورود انجام نشد.");
   }
 };
 
@@ -55,22 +59,32 @@ function faNum(value) {
   return new Intl.NumberFormat("fa-IR").format(value ?? 0);
 }
 
-// منوی موبایل صفحه اصلی
 if ($("#hamb")) {
   $("#hamb").onclick = () => document.querySelector(".top nav")?.classList.toggle("mobile-open");
 }
 
-// ورود و ثبت‌نام با ایمیل و رمز عبور
+// ثبت‌نام و ورود با شماره تلفن و کد یک‌بارمصرف پیامکی
 if ($("#authForm")) {
   let mode = "login";
+  let otpSent = false;
+  const phoneInput = $("#identity");
+  const otpGroup = $("#otpGroup");
+  const otpInput = $("#otp");
+  const submitButton = $("#authSubmit");
+
   document.querySelectorAll("[data-tab]").forEach((button) => {
     button.addEventListener("click", () => {
       mode = button.dataset.tab;
+      otpSent = false;
+      $("#authForm").reset();
+      phoneInput.disabled = false;
+      otpGroup.hidden = true;
+      otpInput.required = false;
       document.querySelectorAll("[data-tab]").forEach((tab) => tab.classList.toggle("active", tab === button));
-      $("#authSubmit").textContent = mode === "login" ? "ورود به حساب" : "ایجاد حساب";
+      submitButton.textContent = mode === "login" ? "ارسال کد ورود" : "ارسال کد ثبت‌نام";
       $("#authHint").textContent = mode === "login"
-        ? "با ایمیل ثبت‌شده و رمز عبور وارد شوید."
-        : "برای ساخت حساب، ایمیل معتبر و رمز عبور وارد کنید.";
+        ? "شماره تلفن خود را با کد کشور وارد کنید؛ کد ورود پیامک می‌شود."
+        : "برای ساخت حساب، شماره تلفن همراه خود را با کد کشور وارد کنید.";
     });
   });
 
@@ -78,40 +92,64 @@ if ($("#authForm")) {
     event.preventDefault();
     const client = getClient();
     if (!client) return;
-    const email = $("#identity").value.trim().toLowerCase();
-    const password = $("#password").value;
-    if (!email.includes("@")) return showError("لطفاً نشانی ایمیل معتبر وارد کنید.");
-    $("#authSubmit").disabled = true;
+    const phone = phoneInput.value.trim().replace(/[\\s()-]/g, "");
+    if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {
+      return showError("شماره را با کد کشور وارد کنید؛ مانند +989121234567");
+    }
+    submitButton.disabled = true;
     try {
-      if (mode === "register") {
-        const { data, error } = await client.auth.signUp({
-          email,
-          password,
+      if (!otpSent) {
+        const { error } = await client.auth.signInWithOtp({
+          phone,
           options: {
-            data: { display_name: email.split("@")[0] },
-            emailRedirectTo: "nozari://auth-callback"
+            shouldCreateUser: mode === "register",
+            data: { display_name: phone }
           }
         });
         if (error) throw error;
-        if (data.session) {
-          location.href = "dashboard.html";
-        } else {
-          showError("حساب ساخته شد. ایمیل خود را برای تأیید باز کنید، سپس وارد شوید.");
-        }
+        otpSent = true;
+        phoneInput.disabled = true;
+        otpGroup.hidden = false;
+        otpInput.required = true;
+        submitButton.textContent = "تأیید کد و ورود";
+        $("#authHint").textContent = "کد پیامک‌شده را وارد کنید. اگر پیامک نرسید، پس از کمی صبر دوباره درخواست کد بدهید.";
+        otpInput.focus();
       } else {
-        const { error } = await client.auth.signInWithPassword({ email, password });
+        const token = otpInput.value.trim();
+        if (!/^\\d{4,8}$/.test(token)) throw new Error("کد پیامک‌شده را درست وارد کنید.");
+        const { data, error } = await client.auth.verifyOtp({ phone, token, type: "sms" });
         if (error) throw error;
+        if (!data.session) throw new Error("کد تأیید شد اما نشست ورود ساخته نشد. دوباره وارد شوید.");
         location.href = "dashboard.html";
       }
     } catch (error) {
-      showError(error.message);
+      showError(error.message || "عملیات انجام نشد.");
     } finally {
-      $("#authSubmit").disabled = false;
+      submitButton.disabled = false;
+    }
+  });
+
+  $("#resendOtp").addEventListener("click", async () => {
+    const client = getClient();
+    if (!client) return;
+    const phone = phoneInput.value.trim().replace(/[\\s()-]/g, "");
+    const resend = $("#resendOtp");
+    resend.disabled = true;
+    try {
+      const { error } = await client.auth.signInWithOtp({
+        phone,
+        options: { shouldCreateUser: mode === "register", data: { display_name: phone } }
+      });
+      if (error) throw error;
+      showError("کد تازه ارسال شد.");
+    } catch (error) {
+      showError(error.message || "ارسال دوباره کد انجام نشد.");
+    } finally {
+      resend.disabled = false;
     }
   });
 }
 
-// پنل مشتری
 if ($("#welcome")) {
   const client = getClient();
   if (client) initializeDashboard(client);
@@ -124,9 +162,10 @@ async function initializeDashboard(client) {
     return;
   }
   currentUser = data.session.user;
-  $("#welcome").textContent = currentUser.email || "مشتری";
-  if ($("#profileEmail")) $("#profileEmail").textContent = currentUser.email || "کاربر صرافی نظری";
-  if ($("#homeName")) $("#homeName").textContent = (currentUser.email || "همراه عزیز").split("@")[0];
+  const accountLabel = currentUser.phone || currentUser.email || "مشتری";
+  $("#welcome").textContent = accountLabel;
+  if ($("#profileEmail")) $("#profileEmail").textContent = accountLabel;
+  if ($("#homeName")) $("#homeName").textContent = accountLabel;
   document.querySelectorAll(".bottom-item").forEach((item) => {
     item.addEventListener("click", () => openAppTab(item.dataset.tab));
   });
@@ -247,4 +286,4 @@ function renderTopupForm() {
   area.append(form);
 }
 
-// Trigger Android APK rebuild after auth deep-link updates.
+// Trigger Android APK rebuild after phone OTP authentication and copy protection.
