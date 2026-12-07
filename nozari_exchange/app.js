@@ -79,8 +79,12 @@ if ($("#authForm")) {
   function refreshAuthView() {
     const phoneMode = method === "phone";
     phoneInput.closest(".field")?.toggleAttribute("hidden", !phoneMode);
+    phoneInput.required = phoneMode;
     otpGroup.hidden = !phoneMode || !otpSent;
+    otpInput.required = phoneMode && otpSent;
     emailGroup.hidden = phoneMode;
+    emailInput.required = !phoneMode;
+    passwordInput.required = !phoneMode;
     $("#authHint").textContent = phoneMode
       ? "این روش برای شماره‌های ایران و افغانستان است. شماره را با کد کشور وارد کنید."
       : "این روش برای کاربران سایر کشورهاست. با ایمیل و رمز عبور ثبت‌نام یا وارد شوید.";
