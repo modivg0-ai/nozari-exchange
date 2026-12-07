@@ -22,7 +22,8 @@ Deno.serve(async (req: Request) => {
   let event: any;
   try {
     const rawBody = await req.text();
-    const verifier = new Webhook(hookSecret);
+    const normalizedSecret = hookSecret.replace(/^v1,whsec_/, "");
+    const verifier = new Webhook(normalizedSecret);
     event = verifier.verify(rawBody, {
       "webhook-id": req.headers.get("webhook-id") ?? "",
       "webhook-timestamp": req.headers.get("webhook-timestamp") ?? "",
