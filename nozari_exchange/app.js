@@ -1,13 +1,191 @@
-const $=s=>document.querySelector(s), read=k=>JSON.parse(localStorage.getItem(k)||"[]"), save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const faNum=n=>new Intl.NumberFormat('fa-IR').format(n);
-if($('#hamb')) $('#hamb').onclick=()=>document.querySelector('.top nav').classList.toggle('mobile-open');
-if($('#authForm')){
- let mode='login';document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{mode=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('#authSubmit').textContent=mode==='login'?'ورود به حساب':'ایجاد حساب';$('#authHint').textContent=mode==='login'?'برای نسخه آزمایشی، هر شماره و رمز دلخواه وارد کنید.':'حساب آزمایشی شما فقط روی همین مرورگر ذخیره می‌شود.'});
- $('#authForm').onsubmit=e=>{e.preventDefault();let id=$('#identity').value.trim();if(mode==='register'){let users=read('nz_users');if(users.some(u=>u.id===id))return alert('این شناسه قبلاً ثبت شده است.');users.push({id,pass:$('#password').value});save('nz_users',users)}localStorage.setItem('nz_session',id);location.href='dashboard.html'};
+const $ = (selector) => document.querySelector(selector);
+const config = window.NOZARI_SUPABASE;
+const supabaseLib = window.supabase;
+let db = null;
+let currentUser = null;
+
+function showError(message) {
+  alert(message || "خطایی رخ داد. دوباره تلاش کنید.");
 }
-if($('#welcome')){$('#welcome').textContent=localStorage.getItem('nz_session')||'مشتری';$('#logout').onclick=()=>{localStorage.removeItem('nz_session');location.href='index.html'};renderMine()}
-function renderMine(){let arr=read('nz_requests').filter(x=>x.owner===localStorage.getItem('nz_session'));$('#count').textContent=faNum(arr.length);$('#myRequests').innerHTML=arr.length?arr.slice().reverse().map(x=>itemHtml(x,false)).join(''):'<div class="empty">هنوز درخواستی ثبت نکرده‌اید.</div>'}
-function itemHtml(x,admin){return `<article class="request-item"><header><span>${x.type==='topup'?'شارژ موبایل':'حواله'} · ${x.id}</span><span class="status">${x.status||'در انتظار بررسی'}</span></header><p>${x.type==='topup'?`${x.operator} · ${x.phone}`:`${x.amount} ${x.currency} · ${x.country} ← افغانستان`}<br>گیرنده: ${x.recipient||'—'} · ${x.payout||'—'}</p>${admin?`<select data-status="${x.id}"><option ${x.status==='در انتظار بررسی'?'selected':''}>در انتظار بررسی</option><option ${x.status==='در حال بررسی'?'selected':''}>در حال بررسی</option><option ${x.status==='تکمیل شد'?'selected':''}>تکمیل شد</option><option ${x.status==='رد شد'?'selected':''}>رد شد</option></select>`:''}</article>`}
-if($('#remitForm'))$('#remitForm').onsubmit=e=>{e.preventDefault();let arr=read('nz_requests');arr.push({id:'NZ'+Date.now().toString().slice(-7),owner:localStorage.getItem('nz_session')||'مهمان',type:'remit',country:$('#country').value,amount:$('#amount').value,currency:$('#currency').value,recipient:$('#recipient').value,phone:$('#phone').value,payout:$('#payout').value,notes:$('#notes').value,status:'در انتظار بررسی',created:new Date().toISOString()});save('nz_requests',arr);e.target.reset();renderMine();alert('درخواست آزمایشی ثبت شد. انتقال وجه انجام نشده است.')};
-if($('#topupBtn'))$('#topupBtn').onclick=()=>{$('#topupArea').innerHTML=`<div class="topup-box"><label>شماره موبایل افغانستان</label><input id="tuPhone" placeholder="07xxxxxxxxx"><label>اپراتور</label><select id="tuOp"><option>روشن</option><option>اتصالات</option><option>افغان بیسیم</option><option>سلام</option></select><label>مبلغ شارژ (AFN)</label><input id="tuAmount" type="number" min="1" placeholder="مبلغ"><button class="btn primary" id="tuSend">ثبت درخواست آزمایشی</button></div>` ;$('#tuSend').onclick=()=>{if(!$('#tuPhone').value||!$('#tuAmount').value)return alert('اطلاعات را کامل کنید.');let a=read('nz_requests');a.push({id:'NZ'+Date.now().toString().slice(-7),owner:localStorage.getItem('nz_session')||'مهمان',type:'topup',phone:$('#tuPhone').value,operator:$('#tuOp').value,amount:$('#tuAmount').value,currency:'AFN',status:'در انتظار بررسی'});save('nz_requests',a);renderMine();$('#topupArea').innerHTML='';alert('درخواست شارژ آزمایشی ثبت شد؛ شارژ واقعی انجام نشده است.')}};
-if($('#allRequests')){function renderAll(){let a=read('nz_requests');$('#allRequests').innerHTML=a.length?a.slice().reverse().map(x=>`<div data-id="${x.id}">${itemHtml(x,true)}<p class="muted">کاربر: ${x.owner}</p></div>`).join(''):'<div class="empty">درخواستی ثبت نشده است.</div>';document.querySelectorAll('[data-status]').forEach(s=>s.onchange=()=>{let list=read('nz_requests'),r=list.find(x=>x.id===s.dataset.status);if(r){r.status=s.value;save('nz_requests',list);renderAll()}})}renderAll();$('#refresh').onclick=renderAll}
+function getClient() {
+  if (!config?.url || !config?.anonKey || !supabaseLib?.createClient) {
+    showError("تنظیمات اتصال به پایگاه داده بارگذاری نشده است. صفحه را دوباره باز کنید.");
+    return null;
+  }
+  if (!db) db = supabaseLib.createClient(config.url, config.anonKey);
+  return db;
+}
+function faNum(value) {
+  return new Intl.NumberFormat("fa-IR").format(value ?? 0);
+}
+
+// منوی موبایل صفحه اصلی
+if ($("#hamb")) {
+  $("#hamb").onclick = () => document.querySelector(".top nav")?.classList.toggle("mobile-open");
+}
+
+// ورود و ثبت‌نام با ایمیل و رمز عبور
+if ($("#authForm")) {
+  let mode = "login";
+  document.querySelectorAll("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => {
+      mode = button.dataset.tab;
+      document.querySelectorAll("[data-tab]").forEach((tab) => tab.classList.toggle("active", tab === button));
+      $("#authSubmit").textContent = mode === "login" ? "ورود به حساب" : "ایجاد حساب";
+      $("#authHint").textContent = mode === "login"
+        ? "با ایمیل ثبت‌شده و رمز عبور وارد شوید."
+        : "برای ساخت حساب، ایمیل معتبر و رمز عبور وارد کنید.";
+    });
+  });
+
+  $("#authForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const client = getClient();
+    if (!client) return;
+    const email = $("#identity").value.trim().toLowerCase();
+    const password = $("#password").value;
+    if (!email.includes("@")) return showError("لطفاً نشانی ایمیل معتبر وارد کنید.");
+    $("#authSubmit").disabled = true;
+    try {
+      if (mode === "register") {
+        const { data, error } = await client.auth.signUp({
+          email,
+          password,
+          options: { data: { display_name: email.split("@")[0] } }
+        });
+        if (error) throw error;
+        if (data.session) {
+          location.href = "dashboard.html";
+        } else {
+          showError("حساب ساخته شد. ایمیل خود را برای تأیید باز کنید، سپس وارد شوید.");
+        }
+      } else {
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        location.href = "dashboard.html";
+      }
+    } catch (error) {
+      showError(error.message);
+    } finally {
+      $("#authSubmit").disabled = false;
+    }
+  });
+}
+
+// پنل مشتری
+if ($("#welcome")) {
+  const client = getClient();
+  if (client) initializeDashboard(client);
+}
+
+async function initializeDashboard(client) {
+  const { data, error } = await client.auth.getSession();
+  if (error || !data.session) {
+    location.replace("login.html");
+    return;
+  }
+  currentUser = data.session.user;
+  $("#welcome").textContent = currentUser.email || "مشتری";
+  $("#logout").addEventListener("click", async () => {
+    await client.auth.signOut();
+    location.replace("login.html");
+  });
+
+  $("#remitForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = event.submitter;
+    if (button) button.disabled = true;
+    const payload = {
+      owner_id: currentUser.id,
+      request_type: "remit",
+      amount: Number($("#amount").value),
+      currency: $("#currency").value,
+      country: $("#country").value,
+      recipient: $("#recipient").value.trim(),
+      recipient_phone: $("#phone").value.trim(),
+      payout_method: $("#payout").value,
+      notes: $("#notes").value.trim()
+    };
+    const { error: insertError } = await client.from("requests").insert(payload);
+    if (button) button.disabled = false;
+    if (insertError) return showError(insertError.message);
+    event.target.reset();
+    await renderMine(client);
+    showError("درخواست شما با موفقیت ثبت شد. این ثبت درخواست به معنی انتقال وجه نیست.");
+  });
+
+  $("#topupBtn").addEventListener("click", renderTopupForm);
+  await renderMine(client);
+}
+
+async function renderMine(client) {
+  const { data, error } = await client.from("requests")
+    .select("*").eq("owner_id", currentUser.id).order("created_at", { ascending: false });
+  if (error) return showError(error.message);
+  $("#count").textContent = faNum(data.length);
+  const container = $("#myRequests");
+  container.replaceChildren();
+  if (!data.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "هنوز درخواستی ثبت نکرده‌اید.";
+    container.append(empty);
+    return;
+  }
+  for (const request of data) {
+    const article = document.createElement("article");
+    article.className = "request-item";
+    const header = document.createElement("header");
+    const title = document.createElement("strong");
+    title.textContent = (request.request_type === "topup" ? "شارژ موبایل" : "حواله") + " · " + request.request_code;
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = request.status;
+    header.append(title, status);
+    const details = document.createElement("p");
+    details.textContent = [
+      faNum(request.amount) + " " + request.currency,
+      request.country,
+      request.recipient,
+      request.recipient_phone,
+      request.operator
+    ].filter(Boolean).join(" · ");
+    article.append(header, details);
+    container.append(article);
+  }
+}
+
+function renderTopupForm() {
+  const area = $("#topupArea");
+  area.replaceChildren();
+  const form = document.createElement("form");
+  form.className = "topup-box";
+  form.innerHTML = `
+    <label for="tuPhone">شماره موبایل افغانستان</label>
+    <input id="tuPhone" required placeholder="07xxxxxxxxx">
+    <label for="tuOp">اپراتور</label>
+    <select id="tuOp"><option>روشن</option><option>اتصالات</option><option>افغان بیسیم</option><option>سلام</option></select>
+    <label for="tuAmount">مبلغ شارژ (AFN)</label>
+    <input id="tuAmount" type="number" min="1" required placeholder="مبلغ">
+    <button class="btn primary" type="submit">ثبت درخواست شارژ</button>`;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+    const client = getClient();
+    const { error } = await client.from("requests").insert({
+      owner_id: currentUser.id,
+      request_type: "topup",
+      amount: Number($("#tuAmount").value),
+      currency: "AFN",
+      recipient_phone: $("#tuPhone").value.trim(),
+      operator: $("#tuOp").value
+    });
+    button.disabled = false;
+    if (error) return showError(error.message);
+    area.replaceChildren();
+    await renderMine(client);
+    showError("درخواست شارژ ثبت شد؛ شارژ واقعی انجام نشده است.");
+  });
+  area.append(form);
+}
