@@ -52,6 +52,11 @@ grant execute on function public.is_nozari_admin() to authenticated;
 alter table public.profiles enable row level security;
 alter table public.requests enable row level security;
 
+drop policy if exists "profile read self or admin" on public.profiles;
+drop policy if exists "customer reads own requests or admin reads all" on public.requests;
+drop policy if exists "customer creates own requests" on public.requests;
+drop policy if exists "admin updates requests" on public.requests;
+
 -- A customer can read their own profile; admins can read all profiles.
 drop policy if exists "profile read self or admin" on public.profiles;
 create policy "profile read self or admin" on public.profiles
