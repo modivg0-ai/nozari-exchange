@@ -63,64 +63,98 @@ if ($("#hamb")) {
   $("#hamb").onclick = () => document.querySelector(".top nav")?.classList.toggle("mobile-open");
 }
 
-// ثبت‌نام و ورود با شماره تلفن و کد یک‌بارمصرف پیامکی
+// ورود و ثبت‌نام: پیامک برای ایران/افغانستان، ایمیل برای سایر کشورها
 if ($("#authForm")) {
   let mode = "login";
+  let method = "phone";
   let otpSent = false;
   const phoneInput = $("#identity");
   const otpGroup = $("#otpGroup");
   const otpInput = $("#otp");
+  const emailGroup = $("#emailGroup");
+  const emailInput = $("#email");
+  const passwordInput = $("#password");
   const submitButton = $("#authSubmit");
 
-  document.querySelectorAll("[data-tab]").forEach((button) => {
+  function refreshAuthView() {
+    const phoneMode = method === "phone";
+    phoneInput.closest(".field")?.toggleAttribute("hidden", !phoneMode);
+    otpGroup.hidden = !phoneMode || !otpSent;
+    emailGroup.hidden = phoneMode;
+    $("#authHint").textContent = phoneMode
+      ? "این روش برای شماره‌های ایران و افغانستان است. شماره را با کد کشور وارد کنید."
+      : "این روش برای کاربران سایر کشورهاست. با ایمیل و رمز عبور ثبت‌نام یا وارد شوید.";
+    submitButton.textContent = phoneMode
+      ? (otpSent ? "تأیید کد و ورود" : (mode === "login" ? "ارسال کد ورود" : "ارسال کد ثبت‌نام"))
+      : (mode === "login" ? "ورود با ایمیل" : "ثبت‌نام با ایمیل");
+  }
+
+  document.querySelectorAll("[data-method]").forEach(button => {
+    button.addEventListener("click", () => {
+      method = button.dataset.method;
+      otpSent = false;
+      $("#authForm").reset();
+      phoneInput.disabled = false;
+      document.querySelectorAll("[data-method]").forEach(x => x.classList.toggle("active", x === button));
+      refreshAuthView();
+    });
+  });
+  document.querySelectorAll("[data-tab]").forEach(button => {
     button.addEventListener("click", () => {
       mode = button.dataset.tab;
       otpSent = false;
       $("#authForm").reset();
       phoneInput.disabled = false;
-      otpGroup.hidden = true;
-      otpInput.required = false;
-      document.querySelectorAll("[data-tab]").forEach((tab) => tab.classList.toggle("active", tab === button));
-      submitButton.textContent = mode === "login" ? "ارسال کد ورود" : "ارسال کد ثبت‌نام";
-      $("#authHint").textContent = mode === "login"
-        ? "شماره تلفن خود را با کد کشور وارد کنید؛ کد ورود پیامک می‌شود."
-        : "برای ساخت حساب، شماره تلفن همراه خود را با کد کشور وارد کنید.";
+      document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("active", x === button));
+      refreshAuthView();
     });
   });
 
-  $("#authForm").addEventListener("submit", async (event) => {
+  $("#authForm").addEventListener("submit", async event => {
     event.preventDefault();
     const client = getClient();
     if (!client) return;
-    const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
-    if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
-      return showError("شماره را با کد کشور وارد کنید؛ مانند +989121234567");
-    }
     submitButton.disabled = true;
     try {
-      if (!otpSent) {
-        const { error } = await client.auth.signInWithOtp({
-          phone,
-          options: {
-            shouldCreateUser: mode === "register",
-            data: { display_name: phone }
-          }
-        });
-        if (error) throw error;
-        otpSent = true;
-        phoneInput.disabled = true;
-        otpGroup.hidden = false;
-        otpInput.required = true;
-        submitButton.textContent = "تأیید کد و ورود";
-        $("#authHint").textContent = "کد پیامک‌شده را وارد کنید. اگر پیامک نرسید، پس از کمی صبر دوباره درخواست کد بدهید.";
-        otpInput.focus();
-      } else {
+      if (method === "phone") {
+        const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
+        if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error("شماره را با کد کشور وارد کنید؛ نمونه: +989121234567 یا +93701234567");
+        if (!otpSent) {
+          const { error } = await client.auth.signInWithOtp({
+            phone,
+            options: { shouldCreateUser: mode === "register", data: { display_name: phone } }
+          });
+          if (error) throw error;
+          otpSent = true;
+          phoneInput.disabled = true;
+          otpInput.required = true;
+          refreshAuthView();
+          otpInput.focus();
+          return;
+        }
         const token = otpInput.value.trim();
         if (!/^\d{4,8}$/.test(token)) throw new Error("کد پیامک‌شده را درست وارد کنید.");
         const { data, error } = await client.auth.verifyOtp({ phone, token, type: "sms" });
         if (error) throw error;
-        if (!data.session) throw new Error("کد تأیید شد اما نشست ورود ساخته نشد. دوباره وارد شوید.");
+        if (!data.session) throw new Error("کد تأیید شد اما نشست ورود ساخته نشد.");
         location.href = "dashboard.html";
+      } else {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        if (!email || password.length < 12) throw new Error("ایمیل معتبر و رمز عبور حداقل ۱۲ کاراکتری وارد کنید.");
+        if (mode === "register") {
+          const { data, error } = await client.auth.signUp({
+            email, password,
+            options: { emailRedirectTo: "nozari://auth-callback" }
+          });
+          if (error) throw error;
+          if (data.session) location.href = "dashboard.html";
+          else showError("حساب ساخته شد. برای فعال‌سازی، لینک تأیید را در ایمیل خود باز کنید.");
+        } else {
+          const { error } = await client.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          location.href = "dashboard.html";
+        }
       }
     } catch (error) {
       showError(error.message || "عملیات انجام نشد.");
@@ -137,17 +171,17 @@ if ($("#authForm")) {
     resend.disabled = true;
     try {
       const { error } = await client.auth.signInWithOtp({
-        phone,
-        options: { shouldCreateUser: mode === "register", data: { display_name: phone } }
+        phone, options: { shouldCreateUser: mode === "register" }
       });
       if (error) throw error;
-      showError("کد تازه ارسال شد.");
+      showError("کد تازه درخواست شد.");
     } catch (error) {
       showError(error.message || "ارسال دوباره کد انجام نشد.");
     } finally {
       resend.disabled = false;
     }
   });
+  refreshAuthView();
 }
 
 if ($("#welcome")) {
