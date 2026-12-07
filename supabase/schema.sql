@@ -32,6 +32,23 @@ create table if not exists public.requests (
 create index if not exists requests_owner_created_idx on public.requests(owner_id, created_at desc);
 create index if not exists requests_status_created_idx on public.requests(status, created_at desc);
 
+-- SECURITY DEFINER avoids recursive RLS checks when policies verify admin role.
+create or replace function public.is_nozari_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin'
+  );
+$;
+
+revoke all on function public.is_nozari_admin() from public;
+grant execute on function public.is_nozari_admin() to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.requests enable row level security;
 
@@ -39,17 +56,13 @@ alter table public.requests enable row level security;
 drop policy if exists "profile read self or admin" on public.profiles;
 create policy "profile read self or admin" on public.profiles
 for select to authenticated
-using (id = auth.uid() or exists (
-  select 1 from public.profiles me where me.id = auth.uid() and me.role = 'admin'
-));
+using (id = auth.uid() or public.is_nozari_admin());
 
 -- A customer can only read and create requests owned by their own auth account.
 drop policy if exists "customer reads own requests or admin reads all" on public.requests;
 create policy "customer reads own requests or admin reads all" on public.requests
 for select to authenticated
-using (owner_id = auth.uid() or exists (
-  select 1 from public.profiles me where me.id = auth.uid() and me.role = 'admin'
-));
+using (owner_id = auth.uid() or public.is_nozari_admin());
 
 drop policy if exists "customer creates own requests" on public.requests;
 create policy "customer creates own requests" on public.requests
@@ -60,8 +73,8 @@ with check (owner_id = auth.uid());
 drop policy if exists "admin updates requests" on public.requests;
 create policy "admin updates requests" on public.requests
 for update to authenticated
-using (exists (select 1 from public.profiles me where me.id = auth.uid() and me.role = 'admin'))
-with check (exists (select 1 from public.profiles me where me.id = auth.uid() and me.role = 'admin'));
+using (public.is_nozari_admin())
+with check (public.is_nozari_admin());
 
 -- Create a customer profile automatically after sign-up.
 create or replace function public.handle_new_user()
