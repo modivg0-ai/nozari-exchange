@@ -88,9 +88,7 @@ if ($("#authForm")) {
     $("#authHint").textContent = phoneMode
       ? "این روش برای شماره‌های ایران و افغانستان است. شماره را با کد کشور وارد کنید."
       : "این روش برای کاربران سایر کشورهاست. با ایمیل و رمز عبور ثبت‌نام یا وارد شوید.";
-    submitButton.textContent = phoneMode
-      ? (otpSent ? "تأیید کد و ورود" : (mode === "login" ? "ارسال کد ورود" : "ارسال کد ثبت‌نام"))
-      : (mode === "login" ? "ورود با ایمیل" : "ثبت‌نام با ایمیل");
+    submitButton.textContent = otpSent ? "تأیید کد" : "ارسال کد تأیید";
   }
 
   document.querySelectorAll("[data-method]").forEach(button => {
@@ -126,7 +124,7 @@ if ($("#authForm")) {
         if (!otpSent) {
           const { error } = await client.auth.signInWithOtp({
             phone,
-            options: { shouldCreateUser: mode === "register", data: { display_name: phone } }
+            options: { shouldCreateUser: true, data: { display_name: phone } }
           });
           if (error) throw error;
           otpSent = true;
@@ -175,7 +173,7 @@ if ($("#authForm")) {
     resend.disabled = true;
     try {
       const { error } = await client.auth.signInWithOtp({
-        phone, options: { shouldCreateUser: mode === "register" }
+        phone, options: { shouldCreateUser: true }
       });
       if (error) throw error;
       showError("کد تازه درخواست شد.");
