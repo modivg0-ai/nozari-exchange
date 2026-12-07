@@ -1,1 +1,3 @@
 Trigger Android APK build after SDK setup fix.
+
+Rebuild with integrated admin panel - 2026-12-07
