@@ -15,6 +15,42 @@ function getClient() {
   if (!db) db = supabaseLib.createClient(config.url, config.anonKey);
   return db;
 }
+
+// دریافت لینک تأیید ایمیل از برنامه اندروید
+window.handleNozariAuthCallback = async function (rawUrl) {
+  const client = getClient();
+  if (!client) return;
+  try {
+    const callbackUrl = new URL(rawUrl);
+    const query = callbackUrl.searchParams;
+    const fragment = new URLSearchParams(callbackUrl.hash.replace(/^#/, ""));
+
+    const authError = query.get("error_description") || fragment.get("error_description");
+    if (authError) throw new Error(decodeURIComponent(authError.replace(/\+/g, " ")));
+
+    const code = query.get("code");
+    if (code) {
+      const { error } = await client.auth.exchangeCodeForSession(code);
+      if (error) throw error;
+    } else {
+      const accessToken = fragment.get("access_token") || query.get("access_token");
+      const refreshToken = fragment.get("refresh_token") || query.get("refresh_token");
+      if (!accessToken || !refreshToken) {
+        throw new Error("لینک تأیید کامل نیست. لطفاً از صفحه ورود، دوباره درخواست تأیید بدهید.");
+      }
+      const { error } = await client.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken
+      });
+      if (error) throw error;
+    }
+    alert("ایمیل شما با موفقیت تأیید شد.");
+    location.href = "dashboard.html";
+  } catch (error) {
+    showError(error.message || "تأیید ایمیل انجام نشد. لطفاً دوباره تلاش کنید.");
+  }
+};
+
 function faNum(value) {
   return new Intl.NumberFormat("fa-IR").format(value ?? 0);
 }
@@ -51,7 +87,10 @@ if ($("#authForm")) {
         const { data, error } = await client.auth.signUp({
           email,
           password,
-          options: { data: { display_name: email.split("@")[0] } }
+          options: {
+            data: { display_name: email.split("@")[0] },
+            emailRedirectTo: "nozari://auth-callback"
+          }
         });
         if (error) throw error;
         if (data.session) {
