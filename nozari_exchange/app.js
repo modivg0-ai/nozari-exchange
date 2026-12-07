@@ -63,7 +63,14 @@ if ($("#hamb")) {
   $("#hamb").onclick = () => document.querySelector(".top nav")?.classList.toggle("mobile-open");
 }
 
-function normalizePhone(value) {\n  let phone = String(value || "").trim().replace(/[\\s()-]/g, "");\n  if (phone.startsWith("+98") && phone.slice(3).startsWith("0")) phone = "+98" + phone.slice(4);\n  if (phone.startsWith("+93") && phone.slice(3).startsWith("0")) phone = "+93" + phone.slice(4);\n  return phone;\n}\n\n// ورود و ثبت‌نام: پیامک برای ایران/افغانستان، ایمیل برای سایر کشورها
+function normalizePhone(value) {
+  let phone = String(value || "").trim().replace(/[\s()-]/g, "");
+  if (phone.startsWith("+98") && phone.slice(3).startsWith("0")) phone = "+98" + phone.slice(4);
+  if (phone.startsWith("+93") && phone.slice(3).startsWith("0")) phone = "+93" + phone.slice(4);
+  return phone;
+}
+
+// ورود و ثبت‌نام: پیامک برای ایران/افغانستان، ایمیل برای سایر کشورها
 if ($("#authForm")) {
   let mode = "login";
   let method = "phone";
@@ -119,7 +126,7 @@ if ($("#authForm")) {
     submitButton.disabled = true;
     try {
       if (method === "phone") {
-        const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
+        const phone = normalizePhone(phoneInput.value);
         if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error("شماره را با کد کشور وارد کنید؛ نمونه: +989121234567 یا +93701234567");
         if (!otpSent) {
           const { error } = await client.auth.signInWithOtp({
@@ -168,7 +175,7 @@ if ($("#authForm")) {
   $("#resendOtp").addEventListener("click", async () => {
     const client = getClient();
     if (!client) return;
-    const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
+    const phone = normalizePhone(phoneInput.value);
     const resend = $("#resendOtp");
     resend.disabled = true;
     try {
