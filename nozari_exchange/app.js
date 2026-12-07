@@ -246,3 +246,5 @@ function renderTopupForm() {
   });
   area.append(form);
 }
+
+// Trigger Android APK rebuild after auth deep-link updates.
