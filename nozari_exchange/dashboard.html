@@ -1,1 +1,54 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b3026"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><title>پنل مشتری | صرافی نظری</title><link rel="stylesheet" href="style.css"></head><body><header class="dash-top"><a class="brand" href="index.html"><span class="brandmark">ن</span><span>صرافی نظری<small>پنل مشتریان</small></span></a><div class="userbox"><span id="welcome">مشتری</span><button class="btn ghost" id="logout">خروج</button></div></header><main class="dashboard"><div class="dash-title"><div><div class="eyebrow">پنل کاربری</div><h1>سلام، خوش آمدید</h1><p>از این بخش درخواست جدید ثبت و وضعیت درخواست‌ها را پیگیری کنید.</p></div><span class="demo-pill">نسخه آزمایشی</span></div><div class="dash-grid"><section class="panel"><h2>ثبت درخواست حواله</h2><form id="remitForm" class="request-form"><div class="field"><label>کشور مبدأ</label><select id="country" required><option value="ایران" selected>ایران</option></select></div><div class="field"><label>مبلغ پرداختی</label><div class="inline-input"><input type="number" id="amount" min="1" step="1" required placeholder="مبلغ به تومان"><select id="currency" aria-label="واحد پول"><option value="IRT" selected>تومان</option></select></div></div><div class="field"><label>نام گیرنده در افغانستان</label><input id="recipient" required placeholder="نام و نام خانوادگی"></div><div class="field"><label>شماره تماس گیرنده</label><input id="phone" required placeholder="شماره تماس افغانستان"></div><div class="field"><label>روش دریافت</label><select id="payout" required><option value="bank_deposit">واریز به حساب بانکی</option><option value="cash_pickup">دریافت نقدی از صرافی</option></select></div><div class="field"><label>توضیحات (اختیاری)</label><textarea id="notes" rows="3"></textarea></div><button class="btn primary full" type="submit">ثبت درخواست برای بررسی ←</button><p class="muted">این نسخه فقط درخواست آزمایشی ثبت می‌کند؛ پرداخت و انتقال وجه واقعی هنوز فعال نیست.</p></form></section><section class="panel"><div class="panel-title"><h2>درخواست‌های من</h2><span id="count" class="count">۰</span></div><div id="myRequests" class="request-list"></div><hr><h2>خدمات دیگر</h2><button class="service-mini" id="topupBtn">درخواست شارژ موبایل</button><div id="topupArea"></div></section></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script></body></html>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101b31"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><title>صرافی نظری | برنامه مشتریان</title><link rel="stylesheet" href="style.css"></head>
+<body class="app-shell">
+<header class="app-header"><a class="brand" href="dashboard.html"><span class="brandmark">ن</span><span>صرافی نظری<small>NOZARI EXCHANGE</small></span></a><div class="app-header-user"><span class="online-dot"></span><span id="welcome">مشتری</span></div></header>
+<main class="app-main">
+<section class="app-screen active" id="homeTab">
+  <div class="app-greeting"><div><span class="eyebrow">خوش آمدید</span><h1>سلام، <span id="homeName">همراه عزیز</span></h1><p>به صرافی نظری خوش آمدید.</p></div><div class="home-emblem">ن</div></div>
+  <div class="app-promo"><div><span>NOZARI EXCHANGE</span><h2>ارسال پول به افغانستان<br>با پیگیری آسان</h2><p>درخواست خود را ثبت کنید و وضعیت آن را در برنامه ببینید.</p><button class="btn primary" data-open-tab="sendTab">شروع ارسال <b>←</b></button></div><div class="promo-symbol">⇄</div></div>
+  <div class="quick-title"><h2>دسترسی سریع</h2><span>خدمات صرافی</span></div>
+  <div class="quick-grid">
+    <button class="quick-action" data-open-tab="sendTab"><span class="quick-icon">↗</span><b>ارسال حواله</b><small>ایران به افغانستان</small></button>
+    <button class="quick-action" data-open-tab="balanceTab"><span class="quick-icon">◈</span><b>موجودی حساب</b><small>مشاهده وضعیت حساب</small></button>
+    <button class="quick-action" data-open-tab="profileTab"><span class="quick-icon">♙</span><b>حساب کاربری</b><small>مشخصات و تنظیمات</small></button>
+  </div>
+  <div class="app-section-title"><h2>آخرین درخواست‌ها</h2><span id="count" class="count">۰</span></div>
+  <div id="myRequests" class="request-list app-request-list"></div>
+</section>
+<section class="app-screen" id="sendTab">
+  <div class="screen-heading"><span class="eyebrow">خدمات انتقال وجه</span><h1>ارسال شارژ و حواله</h1><p>اطلاعات گیرنده و مبلغ را با دقت وارد کنید.</p></div>
+  <section class="panel app-panel"><div class="panel-title"><h2>ثبت درخواست حواله</h2><span class="screen-icon">↗</span></div>
+  <form id="remitForm" class="request-form">
+    <div class="field"><label>کشور مبدأ</label><select id="country" required><option value="ایران" selected>ایران</option></select></div>
+    <div class="field"><label>مبلغ پرداختی</label><div class="inline-input"><input type="number" id="amount" min="1" step="1" required placeholder="مبلغ به تومان"><select id="currency" aria-label="واحد پول"><option value="IRT" selected>تومان</option></select></div></div>
+    <div class="field"><label>نام گیرنده در افغانستان</label><input id="recipient" required placeholder="نام و نام خانوادگی"></div>
+    <div class="field"><label>شماره تماس گیرنده</label><input id="phone" required placeholder="شماره تماس افغانستان"></div>
+    <div class="field"><label>روش دریافت</label><select id="payout" required><option value="bank_deposit">واریز به حساب بانکی</option><option value="cash_pickup">دریافت نقدی از صرافی</option></select></div>
+    <div class="field"><label>توضیحات (اختیاری)</label><textarea id="notes" rows="3"></textarea></div>
+    <button class="btn primary full large" type="submit">ثبت درخواست حواله ←</button>
+    <p class="muted">ثبت درخواست به معنی پرداخت یا انتقال وجه واقعی نیست.</p>
+  </form></section>
+  <section class="panel app-panel topup-panel"><div class="panel-title"><h2>درخواست شارژ موبایل</h2><span class="screen-icon">▣</span></div><p class="muted">برای ثبت شارژ شماره موبایل افغانستان، دکمه زیر را بزنید.</p><button class="btn ghost full" id="topupBtn">ثبت درخواست شارژ موبایل</button><div id="topupArea"></div></section>
+</section>
+<section class="app-screen" id="balanceTab">
+  <div class="screen-heading"><span class="eyebrow">کیف پول شما</span><h1>موجودی حساب</h1><p>وضعیت اعتبار و گردش مالی حساب شما</p></div>
+  <div class="balance-card"><span>موجودی قابل برداشت</span><strong>— — —</strong><small>تومان</small><div class="balance-divider"></div><p>کیف پول هنوز به سامانه مالی و دفترکل متصل نشده است.</p></div>
+  <div class="panel app-panel balance-info"><div class="panel-title"><h2>گردش حساب</h2><span class="screen-icon">↕</span></div><div class="empty">پس از راه‌اندازی کیف پول و ثبت تراکنش‌های تأییدشده، گردش حساب در این بخش نمایش داده می‌شود.</div></div>
+</section>
+<section class="app-screen" id="profileTab">
+  <div class="screen-heading"><span class="eyebrow">حساب شما</span><h1>پنل کاربری</h1><p>اطلاعات حساب و تنظیمات برنامه</p></div>
+  <div class="profile-card"><div class="profile-avatar">ن</div><div><b id="profileEmail">کاربر صرافی نظری</b><small>حساب مشتری</small></div><span class="profile-check">✓</span></div>
+  <div class="panel app-panel profile-menu"><div class="profile-row"><span class="profile-menu-icon">♙</span><span>اطلاعات حساب</span><b>›</b></div><div class="profile-row"><span class="profile-menu-icon">▤</span><span>سوابق درخواست‌ها</span><b>›</b></div><div class="profile-row"><span class="profile-menu-icon">؟</span><span>پشتیبانی مشتریان</span><b>›</b></div><div class="profile-row"><span class="profile-menu-icon">⚙</span><span>تنظیمات</span><b>›</b></div></div>
+  <button class="btn logout-btn full" id="logout">خروج از حساب کاربری</button>
+  <p class="small-center">صرافی نظری · NOZARI EXCHANGE</p>
+</section>
+</main>
+<nav class="bottom-nav" aria-label="منوی اصلی برنامه">
+<button class="bottom-item active" data-tab="homeTab"><span class="bottom-icon">⌂</span><span>خانه</span></button>
+<button class="bottom-item" data-tab="sendTab"><span class="bottom-icon">↗</span><span>ارسال شارژ</span></button>
+<button class="bottom-item" data-tab="balanceTab"><span class="bottom-icon">◈</span><span>موجودی</span></button>
+<button class="bottom-item" data-tab="profileTab"><span class="bottom-icon">♙</span><span>پنل کاربری</span></button>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body></html>
