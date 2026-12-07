@@ -86,6 +86,19 @@ async function initializeDashboard(client) {
   }
   currentUser = data.session.user;
   $("#welcome").textContent = currentUser.email || "مشتری";
+  if ($("#profileEmail")) $("#profileEmail").textContent = currentUser.email || "کاربر صرافی نظری";
+  if ($("#homeName")) $("#homeName").textContent = (currentUser.email || "همراه عزیز").split("@")[0];
+  document.querySelectorAll(".bottom-item").forEach((item) => {
+    item.addEventListener("click", () => openAppTab(item.dataset.tab));
+  });
+  document.querySelectorAll("[data-open-tab]").forEach((item) => {
+    item.addEventListener("click", () => openAppTab(item.dataset.openTab));
+  });
+  function openAppTab(tabId) {
+    document.querySelectorAll(".app-screen").forEach((screen) => screen.classList.toggle("active", screen.id === tabId));
+    document.querySelectorAll(".bottom-item").forEach((item) => item.classList.toggle("active", item.dataset.tab === tabId));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   $("#logout").addEventListener("click", async () => {
     await client.auth.signOut();
     location.replace("login.html");
