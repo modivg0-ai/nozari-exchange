@@ -25,12 +25,16 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.WHITE);
+        webView.setHapticFeedbackEnabled(false);
+        webView.setLongClickable(false);
+        webView.setOnLongClickListener(view -> true);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setSupportZoom(false);
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
