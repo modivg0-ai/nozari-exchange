@@ -36,7 +36,7 @@ window.handleNozariAuthCallback = async function (rawUrl) {
     const query = callbackUrl.searchParams;
     const fragment = new URLSearchParams(callbackUrl.hash.replace(/^#/, ""));
     const authError = query.get("error_description") || fragment.get("error_description");
-    if (authError) throw new Error(decodeURIComponent(authError.replace(/\\+/g, " ")));
+    if (authError) throw new Error(decodeURIComponent(authError.replace(/\+/g, " ")));
     const code = query.get("code");
     if (code) {
       const { error } = await client.auth.exchangeCodeForSession(code);
@@ -92,8 +92,8 @@ if ($("#authForm")) {
     event.preventDefault();
     const client = getClient();
     if (!client) return;
-    const phone = phoneInput.value.trim().replace(/[\\s()-]/g, "");
-    if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {
+    const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
       return showError("شماره را با کد کشور وارد کنید؛ مانند +989121234567");
     }
     submitButton.disabled = true;
@@ -116,7 +116,7 @@ if ($("#authForm")) {
         otpInput.focus();
       } else {
         const token = otpInput.value.trim();
-        if (!/^\\d{4,8}$/.test(token)) throw new Error("کد پیامک‌شده را درست وارد کنید.");
+        if (!/^\d{4,8}$/.test(token)) throw new Error("کد پیامک‌شده را درست وارد کنید.");
         const { data, error } = await client.auth.verifyOtp({ phone, token, type: "sms" });
         if (error) throw error;
         if (!data.session) throw new Error("کد تأیید شد اما نشست ورود ساخته نشد. دوباره وارد شوید.");
@@ -132,7 +132,7 @@ if ($("#authForm")) {
   $("#resendOtp").addEventListener("click", async () => {
     const client = getClient();
     if (!client) return;
-    const phone = phoneInput.value.trim().replace(/[\\s()-]/g, "");
+    const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
     const resend = $("#resendOtp");
     resend.disabled = true;
     try {
