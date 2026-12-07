@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [upload/nozari-pwa]
+    branches: [upload/nozari-pwa, feature/supabase-separated-apps]
     paths:
       - 'android/**'
       - 'nozari_exchange/**'
