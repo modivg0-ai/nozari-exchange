@@ -1,4 +1,5 @@
 name: Build Android APK
+# Rebuild after Android email-confirmation deep-link changes
 
 on:
   push:
