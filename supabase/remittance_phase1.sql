@@ -114,6 +114,7 @@ revoke insert, update, delete on public.remittance_order_events from anon, authe
 revoke insert, update, delete on public.remittance_corridors from anon, authenticated;
 
 grant select on public.remittance_corridors, public.remittance_orders, public.remittance_order_events to authenticated;
+grant insert, update, delete on public.remittance_corridors to authenticated;
 
 -- Log every order change for traceability. This is an audit trail, not a substitute
 -- for immutable external logging or a two-person approval workflow.
