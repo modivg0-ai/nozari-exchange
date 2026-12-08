@@ -180,3 +180,19 @@ input, textarea {
   .btn:hover{transform:none}
   .service:hover{transform:none}
 }
+
+
+/* Mobile touch stability: disable hover/entrance movement that can look like screen shaking */
+@media (hover: none), (pointer: coarse) {
+  html { scroll-behavior: auto; }
+  .app-screen, .app-screen.active { animation: none !important; }
+  .btn, .service, .quick-action, .bottom-item, .profile-row {
+    transition: none !important;
+    transform: none !important;
+  }
+  .btn:hover, .btn:active, .service:hover, .service:active,
+  .quick-action:hover, .quick-action:active {
+    transform: none !important;
+  }
+  button, a, input, select, textarea { touch-action: manipulation; }
+}
