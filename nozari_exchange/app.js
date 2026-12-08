@@ -234,7 +234,7 @@ async function initializeDashboard(client) {
   function openAppTab(tabId) {
     document.querySelectorAll(".app-screen").forEach((screen) => screen.classList.toggle("active", screen.id === tabId));
     document.querySelectorAll(".bottom-item").forEach((item) => item.classList.toggle("active", item.dataset.tab === tabId));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, 0);
   }
   $("#logout").addEventListener("click", async () => {
     await client.auth.signOut();
