@@ -1,44 +1,85 @@
-/* Nozari Exchange theme switcher */
-.theme-toggle{border:1px solid #d8c69f;background:#fbf7ee;color:#82642f;border-radius:11px;padding:9px 12px;font:700 11px Tahoma,sans-serif;cursor:pointer;white-space:nowrap;min-height:38px}
-.app-header .theme-toggle{margin-right:auto;margin-left:12px}
-.auth-brand .theme-toggle{display:block;margin:12px auto 0}
-html[data-theme="dark"]{color-scheme:dark;--ink:#e7edf6;--muted:#a5b1c3;--line:#2b3749;--paper:#111a29;--navy:#e5ebf5;--navy2:#d7e0ee;--shadow:0 18px 48px rgba(0,0,0,.28)}
-html[data-theme="dark"] body{background:#111a29;color:#e7edf6}
-html[data-theme="dark"] .top,html[data-theme="dark"] .dash-top,html[data-theme="dark"] .app-header,html[data-theme="dark"] footer{background:#172235;border-color:#2b3749;color:#b7c2d2}
-html[data-theme="dark"] .brand,html[data-theme="dark"] .hero h1,html[data-theme="dark"] .section h2,html[data-theme="dark"] .how h2,html[data-theme="dark"] .contact h2,html[data-theme="dark"] .service h3,html[data-theme="dark"] .panel h2,html[data-theme="dark"] .dash-title h1,html[data-theme="dark"] .app-greeting h1,html[data-theme="dark"] .screen-heading h1,html[data-theme="dark"] .quick-title h2,html[data-theme="dark"] .app-section-title h2,html[data-theme="dark"] .profile-card b{color:#e5ebf5}
-html[data-theme="dark"] .hero:before{background:linear-gradient(135deg,#172235,#111a29)}
-html[data-theme="dark"] .glow{background:radial-gradient(circle,#493d2b 0,#292a2a 54%,transparent 72%)}
-html[data-theme="dark"] .orbit{border-color:#554a36}
-html[data-theme="dark"] .stats,html[data-theme="dark"] .service,html[data-theme="dark"] .panel,html[data-theme="dark"] .app-panel,html[data-theme="dark"] .quick-action,html[data-theme="dark"] .profile-card,html[data-theme="dark"] .request-item,html[data-theme="dark"] .auth-card,html[data-theme="dark"] .float-chip{background:#1b293d;border-color:#344258;color:#e4ebf5}
-html[data-theme="dark"] .stats>div+div{border-color:#344258}
-html[data-theme="dark"] .stats span,html[data-theme="dark"] .service p,html[data-theme="dark"] .steps p,html[data-theme="dark"] .contact p,html[data-theme="dark"] .dash-title p,html[data-theme="dark"] .muted,html[data-theme="dark"] .app-greeting p,html[data-theme="dark"] .screen-heading p,html[data-theme="dark"] .profile-card small{color:#a5b1c3}
-html[data-theme="dark"] .ghost,html[data-theme="dark"] .lang,html[data-theme="dark"] .service-mini,html[data-theme="dark"] .hamb{background:#24344b;border-color:#3a4a60;color:#e5ebf5}
-html[data-theme="dark"] .top nav.mobile-open{background:#1b293d;border-color:#344258}
-html[data-theme="dark"] .notice{background:#2c2a24;border-color:#5b4b2e}
-html[data-theme="dark"] .notice b{color:#f0d79f}
-html[data-theme="dark"] .notice p{color:#c5b99f}
-html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .app-panel input,html[data-theme="dark"] .app-panel select,html[data-theme="dark"] .app-panel textarea{background:#142033;border-color:#3a4a60;color:#e5ebf5}
-html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8795a9}
-html[data-theme="dark"] label,html[data-theme="dark"] .field label{color:#c5d0df}
-html[data-theme="dark"] .tabs{background:#142033}
-html[data-theme="dark"] .tabs button{color:#a5b1c3}
-html[data-theme="dark"] .tabs button.active{background:#293a52;color:#f0d79f}
-html[data-theme="dark"] .app-shell{background:#111a29}
-html[data-theme="dark"] .home-emblem,html[data-theme="dark"] .quick-icon,html[data-theme="dark"] .screen-icon,html[data-theme="dark"] .profile-avatar,html[data-theme="dark"] .profile-menu-icon{background:#3a3428;color:#e4c783}
-html[data-theme="dark"] .app-promo,html[data-theme="dark"] .balance-card{background:linear-gradient(135deg,#0c1422,#253956)}
-html[data-theme="dark"] .profile-menu{background:#1b293d}
-html[data-theme="dark"] .profile-row{color:#c5d0df;border-color:#344258}
-html[data-theme="dark"] .profile-row b{color:#8795a9}
-html[data-theme="dark"] .bottom-nav{background:rgba(23,34,53,.97);border-color:#344258}
-html[data-theme="dark"] .bottom-item{color:#a5b1c3}
-html[data-theme="dark"] .bottom-item.active{color:#e4c783}
-html[data-theme="dark"] .bottom-item.active .bottom-icon{background:#3a3428}
-html[data-theme="dark"] .app-request-list .empty,html[data-theme="dark"] .empty{background:#1b293d;border-color:#344258;color:#a5b1c3}
-html[data-theme="dark"] .topup-box{background:#142033}
-html[data-theme="dark"] .profile-check{background:#1f493d;color:#7ed0ae}
-html[data-theme="dark"] .logout-btn{background:#2c2228;border-color:#57343d;color:#f0a3a3}
-html[data-theme="dark"] .back-home,html[data-theme="dark"] .textlink{color:#b7c2d2}
-html[data-theme="dark"] .auth-bg{background:radial-gradient(circle at 50% 10%,#3d3528,#111a29 58%)}
-html[data-theme="dark"] .small-center{color:#a5b1c3}
-html[data-theme="dark"] .theme-toggle{background:#2d3a4e;border-color:#75613d;color:#f0d79f}
-@media(max-width:800px){.theme-toggle{padding:8px 9px;font-size:10px}.app-header .theme-toggle{margin-left:4px;margin-right:auto}}
+/* Nozari Exchange — Emerald redesign */
+:root{--ink:#172c2a;--muted:#71817d;--line:#e2ebe6;--paper:#f4f8f5;--navy:#123c34;--navy2:#1b5145;--gold:#b7d7c8;--gold2:#d9eee4;--green:#138365;--shadow:0 18px 48px rgba(18,60,52,.09)}
+body{background:#f7faf8;color:var(--ink)}
+.top,.app-header,.dash-top{background:rgba(255,255,255,.96);border-color:#e6eee9;box-shadow:0 5px 24px rgba(18,60,52,.035)}
+.brand{color:#153d35}.brandmark{background:linear-gradient(145deg,#176b55,#0d4036);color:#e5f5ed;border:1px solid #3b9878;box-shadow:0 8px 20px #135b4730}
+.top nav a:hover,.textlink{color:#168366}
+.btn{border-radius:14px}
+.primary{background:linear-gradient(135deg,#1b9a75,#107456);color:#fff;box-shadow:0 9px 22px #13836530}
+.primary:hover{box-shadow:0 13px 26px #13836545}
+.ghost,.lang{background:#fff;border:1px solid #dce9e2;color:#205c4b}
+.hero:before{background:linear-gradient(135deg,#edf7f1,#f8fbf9)}
+.eyebrow{color:#178064}.eyebrow i{background:#28a47d;box-shadow:0 0 0 5px #28a47d20}
+.hero h1,.section h2,.how h2,.contact h2{color:#123c34}
+.hero h1 em{color:#15916e}
+.glow{background:radial-gradient(circle,#d6eee2 0,#eaf5ef 55%,transparent 73%)}
+.orbit{border-color:#c9e3d5}
+.transfer-card{background:linear-gradient(145deg,#155744,#0c382f);border-color:#69b69a66;box-shadow:0 28px 70px #10473730}
+.card-head b,.card-foot b,.arrow{color:#a9e4c9}
+.float-chip{border-color:#dceee4}.chip1{color:#168366}.chip2{color:#347963}
+.stats{border-color:#e0ece5;box-shadow:0 13px 40px #164b3808}.stats strong{color:#168366}
+.service,.panel,.app-panel,.quick-action,.profile-card,.auth-card{border-color:#e2ece6;box-shadow:0 8px 28px #164b3808}
+.service:hover{border-color:#9ccdb6}
+.purple,.gold,.blue,.green{background:#e9f5ee;color:#16785c}
+.service>a{color:#168366}
+.how{background:linear-gradient(125deg,#0d3b31,#17644e)}
+.how .eyebrow{color:#a8e1c6}.steps>div>b{color:#a8e1c6}
+.notice{background:#eef7f1;border-color:#d6eadf}.notice-icon{background:#d8eee1;color:#16785c}.notice b{color:#185c48}.notice p{color:#627c70}
+footer{background:#f0f6f2;border-color:#e1ebe5}
+input:focus,select:focus,textarea:focus{border-color:#27a17a;box-shadow:0 0 0 3px #27a17a20}
+.auth-bg{background:radial-gradient(circle at 50% 8%,#dff2e7,#f5faf7 55%)}
+.auth-card{border-radius:24px;box-shadow:0 22px 65px #164b3814}
+.tabs{background:#eaf3ed}.tabs button.active{color:#12654e;box-shadow:0 2px 9px #164b3814}
+.app-shell{background:#f3f8f5}
+.app-header{box-shadow:0 4px 18px #164b3808}
+.app-greeting h1,.screen-heading h1,.quick-title h2,.app-section-title h2,.panel h2{color:#153f35}
+.home-emblem,.quick-icon,.screen-icon,.profile-avatar,.profile-menu-icon{background:#e2f2e9;color:#16775a}
+.app-promo,.balance-card{background:linear-gradient(125deg,#0e4939,#167456);box-shadow:0 15px 32px #104b3930}
+.app-promo span{color:#b7e9ce}.balance-card strong{color:#d9f4e5}
+.quick-action{background:#fff}.quick-action:active{transform:scale(.98)}
+.app-panel input,.app-panel select,.app-panel textarea{background:#fbfdfb;border-color:#e2ece6}
+.profile-menu{background:#fff}.profile-row{border-color:#edf2ee;color:#405b51}
+.profile-check{background:#def2e6;color:#16805f}
+.logout-btn{background:#fff7f6;border-color:#f2dfdc;color:#ad5148}
+.bottom-nav{background:rgba(255,255,255,.97);border-color:#e1ebe5;box-shadow:0 -7px 24px #164b3809}
+.bottom-item.active{color:#138365}.bottom-item.active .bottom-icon{background:#e3f3e9}
+.app-request-list .empty,.empty{background:#fff;border-color:#e1ebe5}
+.theme-toggle{background:#eaf5ee;border-color:#cce5d6;color:#176b53;border-radius:12px}
+.auth-brand h1{color:#153f35}
+@media(max-width:800px){.top nav.mobile-open{background:#fff;border-color:#e1ebe5}.theme-toggle{background:#eaf5ee;color:#176b53}.app-header .theme-toggle{margin-left:4px}}
+/* Dark mode */
+html[data-theme="dark"]{color-scheme:dark;--ink:#e3efe9;--muted:#a0b6ab;--line:#29483d;--paper:#10231d;--navy:#e0f0e7;--navy2:#cce5d8;--shadow:0 18px 48px rgba(0,0,0,.28)}
+html[data-theme="dark"] body,html[data-theme="dark"] .app-shell{background:#10231d;color:#e3efe9}
+html[data-theme="dark"] .top,html[data-theme="dark"] .dash-top,html[data-theme="dark"] .app-header,html[data-theme="dark"] footer,html[data-theme="dark"] .bottom-nav{background:#172f27;border-color:#29483d;color:#d7e8df}
+html[data-theme="dark"] .brand,html[data-theme="dark"] .hero h1,html[data-theme="dark"] .section h2,html[data-theme="dark"] .how h2,html[data-theme="dark"] .contact h2,html[data-theme="dark"] .service h3,html[data-theme="dark"] .panel h2,html[data-theme="dark"] .dash-title h1,html[data-theme="dark"] .app-greeting h1,html[data-theme="dark"] .screen-heading h1,html[data-theme="dark"] .quick-title h2,html[data-theme="dark"] .app-section-title h2,html[data-theme="dark"] .profile-card b{color:#e0f0e7}
+html[data-theme="dark"] .hero:before{background:linear-gradient(135deg,#172f27,#10231d)}
+html[data-theme="dark"] .glow{background:radial-gradient(circle,#234c3b 0,#1b3a2e 54%,transparent 72%)}
+html[data-theme="dark"] .orbit{border-color:#315b49}
+html[data-theme="dark"] .stats,html[data-theme="dark"] .service,html[data-theme="dark"] .panel,html[data-theme="dark"] .app-panel,html[data-theme="dark"] .quick-action,html[data-theme="dark"] .profile-card,html[data-theme="dark"] .request-item,html[data-theme="dark"] .auth-card,html[data-theme="dark"] .float-chip,html[data-theme="dark"] .profile-menu{background:#1b382e;border-color:#315344;color:#e3efe9}
+html[data-theme="dark"] .stats>div+div,html[data-theme="dark"] .profile-row{border-color:#315344}
+html[data-theme="dark"] .stats span,html[data-theme="dark"] .service p,html[data-theme="dark"] .steps p,html[data-theme="dark"] .contact p,html[data-theme="dark"] .dash-title p,html[data-theme="dark"] .muted,html[data-theme="dark"] .app-greeting p,html[data-theme="dark"] .screen-heading p,html[data-theme="dark"] .profile-card small{color:#a0b6ab}
+html[data-theme="dark"] .ghost,html[data-theme="dark"] .lang,html[data-theme="dark"] .service-mini,html[data-theme="dark"] .hamb{background:#23483a;border-color:#3a6653;color:#e3efe9}
+html[data-theme="dark"] .top nav.mobile-open{background:#1b382e;border-color:#315344}
+html[data-theme="dark"] .notice{background:#263d30;border-color:#45624d}
+html[data-theme="dark"] .notice b{color:#c9e8d2}html[data-theme="dark"] .notice p{color:#b5cbb9}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .app-panel input,html[data-theme="dark"] .app-panel select,html[data-theme="dark"] .app-panel textarea{background:#132a22;border-color:#365747;color:#e3efe9}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#829d8e}
+html[data-theme="dark"] label,html[data-theme="dark"] .field label{color:#c5dbcf}
+html[data-theme="dark"] .tabs{background:#142c23}
+html[data-theme="dark"] .tabs button{color:#a0b6ab}
+html[data-theme="dark"] .tabs button.active{background:#284b3c;color:#c7ead5}
+html[data-theme="dark"] .home-emblem,html[data-theme="dark"] .quick-icon,html[data-theme="dark"] .screen-icon,html[data-theme="dark"] .profile-avatar,html[data-theme="dark"] .profile-menu-icon{background:#294e3d;color:#bce6ce}
+html[data-theme="dark"] .app-promo,html[data-theme="dark"] .balance-card{background:linear-gradient(135deg,#0b382c,#1a6048)}
+html[data-theme="dark"] .profile-row{color:#c5dbcf}
+html[data-theme="dark"] .profile-row b{color:#91ad9d}
+html[data-theme="dark"] .bottom-item{color:#a0b6ab}
+html[data-theme="dark"] .bottom-item.active{color:#a8e1c6}
+html[data-theme="dark"] .bottom-item.active .bottom-icon{background:#294e3d}
+html[data-theme="dark"] .app-request-list .empty,html[data-theme="dark"] .empty{background:#1b382e;border-color:#315344;color:#a0b6ab}
+html[data-theme="dark"] .topup-box{background:#142c23}
+html[data-theme="dark"] .profile-check{background:#24543d;color:#a8e1c6}
+html[data-theme="dark"] .logout-btn{background:#3a2927;border-color:#65413b;color:#f0b2a7}
+html[data-theme="dark"] .back-home,html[data-theme="dark"] .textlink{color:#b6cbbf}
+html[data-theme="dark"] .auth-bg{background:radial-gradient(circle at 50% 10%,#244a38,#10231d 58%)}
+html[data-theme="dark"] .small-center{color:#a0b6ab}
+html[data-theme="dark"] .theme-toggle{background:#294b3c;border-color:#46745c;color:#c7ead5}
