@@ -64,9 +64,25 @@ if ($("#hamb")) {
 }
 
 function normalizePhone(value) {
-  let phone = String(value || "").trim().replace(/[\s()-]/g, "");
+  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+  const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+  let phone = String(value || "").trim()
+    .replace(/[۰-۹]/g, digit => String(persianDigits.indexOf(digit)))
+    .replace(/[٠-٩]/g, digit => String(arabicDigits.indexOf(digit)))
+    .replace(/[\s()-]/g, "");
+
+  if (phone.startsWith("00")) phone = "+" + phone.slice(2);
   if (phone.startsWith("+98") && phone.slice(3).startsWith("0")) phone = "+98" + phone.slice(4);
   if (phone.startsWith("+93") && phone.slice(3).startsWith("0")) phone = "+93" + phone.slice(4);
+
+  // شماره محلی ایران: 09xxxxxxxxx یا 9xxxxxxxxx
+  if (/^09\d{9}$/.test(phone)) phone = "+98" + phone.slice(1);
+  else if (/^9\d{9}$/.test(phone)) phone = "+98" + phone;
+
+  // شماره محلی افغانستان: 07xxxxxxxx یا 7xxxxxxxx
+  else if (/^07\d{8}$/.test(phone)) phone = "+93" + phone.slice(1);
+  else if (/^7\d{8}$/.test(phone)) phone = "+93" + phone;
+
   return phone;
 }
 
@@ -93,7 +109,7 @@ if ($("#authForm")) {
     emailInput.required = !phoneMode;
     passwordInput.required = !phoneMode;
     $("#authHint").textContent = phoneMode
-      ? "این روش برای شماره‌های ایران و افغانستان است. شماره را با کد کشور وارد کنید."
+      ? "شماره موبایل ایران یا افغانستان را وارد کنید."
       : "این روش برای کاربران سایر کشورهاست. با ایمیل و رمز عبور ثبت‌نام یا وارد شوید.";
     submitButton.textContent = otpSent ? "تأیید کد" : "ارسال کد تأیید";
   }
@@ -127,7 +143,7 @@ if ($("#authForm")) {
     try {
       if (method === "phone") {
         const phone = normalizePhone(phoneInput.value);
-        if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error("شماره را با کد کشور وارد کنید؛ نمونه: +989121234567 یا +93701234567");
+        if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error("شماره موبایل معتبر وارد کنید.");
         if (!otpSent) {
           const { error } = await client.auth.signInWithOtp({
             phone,
