@@ -1,88 +1,97 @@
 import { Webhook } from "npm:standardwebhooks@1.0.0";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+function jsonResponse(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
   if (req.method !== "POST") {
-    return new Response("Method not allowed", { status: 405 });
+    return jsonResponse(405, { error: "Method not allowed" });
   }
 
   const hookSecret = Deno.env.get("SEND_SMS_HOOK_SECRET");
   const apiKey = Deno.env.get("TEXTBEE_API_KEY");
+  const deviceId = Deno.env.get("TEXTBEE_DEVICE_ID");
+
   if (!hookSecret || !apiKey) {
-    console.error("SMS function configuration is incomplete", {
+    console.error("SMS configuration incomplete", {
       hasHookSecret: Boolean(hookSecret),
       hasTextBeeApiKey: Boolean(apiKey),
     });
-    return new Response("Server configuration is incomplete", { status: 500 });
+    return jsonResponse(500, { error: "SMS configuration is incomplete" });
   }
 
   let event: any;
+
   try {
     const rawBody = await req.text();
-    const normalizedSecret = hookSecret.replace(/^v1,whsec_/, "");
-    const verifier = new Webhook(normalizedSecret);
-    event = verifier.verify(rawBody, {
-      "webhook-id": req.headers.get("webhook-id") ?? "",
-      "webhook-timestamp": req.headers.get("webhook-timestamp") ?? "",
-      "webhook-signature": req.headers.get("webhook-signature") ?? "",
+    const secret = hookSecret.replace(/^v1,whsec_/, "");
+    const verifier = new Webhook(secret);
+    event = verifier.verify(rawBody, Object.fromEntries(req.headers));
+  } catch (error) {
+    console.error("SMS webhook verification failed", {
+      error: error instanceof Error ? error.message : "Unknown verification error",
     });
-  } catch {
-    console.error("SMS webhook signature verification failed");
-    return new Response("Invalid webhook signature", { status: 401 });
+    return jsonResponse(401, { error: "Invalid webhook signature" });
   }
 
   const phone = event?.user?.phone;
   const otp = event?.sms?.otp;
-  if (typeof phone !== "string" || typeof otp !== "string" || !phone || !otp) {
+
+  if (
+    typeof phone !== "string" ||
+    typeof otp !== "string" ||
+    phone.length === 0 ||
+    otp.length === 0
+  ) {
     console.error("SMS webhook payload is missing phone or OTP");
-    return new Response("Missing phone number or OTP", { status: 400 });
+    return jsonResponse(400, { error: "Missing phone number or OTP" });
   }
 
-  const message = `کد تأیید صرافی نظری: ${otp}`;
   const payload: Record<string, unknown> = {
     recipients: [phone],
-    message,
+    message: `کد تأیید صرافی نظری: ${otp}`,
   };
-  const deviceId = Deno.env.get("TEXTBEE_DEVICE_ID");
-  if (deviceId) payload.deviceId = deviceId;
+
+  if (deviceId) {
+    payload.deviceId = deviceId;
+  }
 
   try {
-    const response = await fetch("https://api.textbee.dev/api/v1/gateway/send-sms", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": apiKey,
+    const response = await fetch(
+      "https://api.textbee.dev/api/v1/gateway/send-sms",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(4000),
       },
-      body: JSON.stringify(payload),
-    });
+    );
 
     if (!response.ok) {
-      // Log only provider status metadata. Never log phone numbers, OTPs,
-      // API keys, request payloads, or provider response bodies.
       console.error("TextBee rejected SMS request", {
         status: response.status,
         statusText: response.statusText,
-        requestId: response.headers.get("x-request-id") ?? null,
       });
-      return new Response("SMS provider rejected the request", { status: 502 });
+      return jsonResponse(502, { error: "SMS provider rejected the request" });
     }
 
-    console.log("TextBee accepted SMS request", { status: response.status });
-    return new Response("{}", {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    console.log("TextBee accepted SMS request", {
+      status: response.status,
     });
+
+    // Supabase Auth treats an empty JSON object with HTTP 200 as success.
+    return jsonResponse(200, {});
   } catch (error) {
     console.error("TextBee request failed", {
       error: error instanceof Error ? error.message : "Unknown network error",
     });
-    return new Response("SMS provider is unreachable", { status: 502 });
+    return jsonResponse(502, { error: "SMS provider is unreachable" });
   }
 });
