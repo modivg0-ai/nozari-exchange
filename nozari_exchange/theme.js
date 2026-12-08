@@ -11,7 +11,7 @@
       button.setAttribute("aria-label", mode === "dark" ? "فعال‌کردن حالت روشن" : "فعال‌کردن حالت تاریک");
       button.setAttribute("aria-pressed", String(mode === "dark"));
     }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mode === "dark" ? "#101827" : "#101b31");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mode === "dark" ? "#10231d" : "#138365");
   };
   document.addEventListener("DOMContentLoaded", () => {
     const button = document.createElement("button");

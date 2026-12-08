@@ -89,7 +89,7 @@ function normalizePhone(value) {
 // ورود و ثبت‌نام: پیامک برای ایران/افغانستان، ایمیل برای سایر کشورها
 if ($("#authForm")) {
   let mode = "login";
-  let method = "phone";
+  let method = "email";
   let otpSent = false;
   const phoneInput = $("#identity");
   const otpGroup = $("#otpGroup");
@@ -110,8 +110,8 @@ if ($("#authForm")) {
     passwordInput.required = !phoneMode;
     $("#authHint").textContent = phoneMode
       ? "شماره موبایل ایران یا افغانستان را وارد کنید."
-      : "این روش برای کاربران سایر کشورهاست. با ایمیل و رمز عبور ثبت‌نام یا وارد شوید.";
-    submitButton.textContent = otpSent ? "تأیید کد" : "ارسال کد تأیید";
+      : "با ایمیل و رمز عبور وارد شوید یا حساب تازه بسازید.";
+    submitButton.textContent = mode === "register" ? "ساخت حساب کاربری" : "ورود به حساب";
   }
 
   document.querySelectorAll("[data-method]").forEach(button => {
