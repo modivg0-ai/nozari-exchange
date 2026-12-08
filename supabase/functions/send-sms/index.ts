@@ -75,9 +75,23 @@ Deno.serve(async (req: Request) => {
     );
 
     if (!response.ok) {
+      const responseText = await response.text();
+      let providerMessage = "No readable error details returned";
+
+      try {
+        const providerBody = JSON.parse(responseText);
+        const candidate = providerBody?.error ?? providerBody?.message;
+        if (typeof candidate === "string" && candidate.length > 0) {
+          providerMessage = candidate.slice(0, 300);
+        }
+      } catch {
+        // Do not log an unstructured response body; it may contain private data.
+      }
+
       console.error("TextBee rejected SMS request", {
         status: response.status,
         statusText: response.statusText,
+        providerMessage,
       });
       return jsonResponse(502, { error: "SMS provider rejected the request" });
     }
@@ -86,7 +100,6 @@ Deno.serve(async (req: Request) => {
       status: response.status,
     });
 
-    // Supabase Auth treats an empty JSON object with HTTP 200 as success.
     return jsonResponse(200, {});
   } catch (error) {
     console.error("TextBee request failed", {
