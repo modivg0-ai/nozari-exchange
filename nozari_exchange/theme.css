@@ -83,3 +83,36 @@ html[data-theme="dark"] .back-home,html[data-theme="dark"] .textlink{color:#b6cb
 html[data-theme="dark"] .auth-bg{background:radial-gradient(circle at 50% 10%,#244a38,#10231d 58%)}
 html[data-theme="dark"] .small-center{color:#a0b6ab}
 html[data-theme="dark"] .theme-toggle{background:#294b3c;border-color:#46745c;color:#c7ead5}
+
+
+/* Emerald + warm gold visual finish, matching the approved Nozari concept */
+:root{--ink:#18352d;--muted:#71847b;--line:#e4ece6;--paper:#f5f9f6;--navy:#103e32;--navy2:#175743;--gold:#c49a45;--gold2:#f0d99e;--green:#138365;--shadow:0 18px 48px rgba(16,62,50,.10)}
+.brandmark{background:linear-gradient(145deg,#176b55,#0d4036);color:#f6e6b9;border-color:#c49a4570}
+.primary{background:linear-gradient(135deg,#cba552,#b78b39);color:#173b30;box-shadow:0 9px 22px #b78b3930}
+.primary:hover{box-shadow:0 13px 26px #b78b3945}
+.hero h1 em{color:#c0923d}.eyebrow{color:#168064}.eyebrow i{background:#c49a45;box-shadow:0 0 0 5px #c49a4520}
+.hero:before{background:linear-gradient(135deg,#edf7f1,#f8fbf9)}
+.glow{background:radial-gradient(circle,#d9eee3 0,#edf6f0 55%,transparent 73%)}
+.orbit{border-color:#cfe5d7}
+.transfer-card,.app-promo,.balance-card{background:linear-gradient(135deg,#0d4938,#176b50);border-color:#c49a4560}
+.card-head b,.card-foot b,.arrow{color:#f0d99e}
+.stats strong{color:#138365}
+.how{background:linear-gradient(125deg,#0c392e,#17644d)}
+.how .eyebrow,.steps>div>b{color:#f0d99e}
+.auth-bg{background:radial-gradient(circle at 50% 8%,#dcefe4,#f5faf7 57%)}
+.auth-card{border:1px solid #e2ece5;box-shadow:0 22px 65px #164b3818}
+.tabs{background:#eaf3ed}.tabs button.active{color:#12654e;box-shadow:0 2px 9px #164b3814}
+.app-shell{background:#f3f8f5}
+.app-promo{box-shadow:0 15px 32px #104b3930}
+.app-promo span{color:#f0d99e}
+.quick-icon,.home-emblem,.screen-icon,.profile-avatar,.profile-menu-icon{background:#e2f2e9;color:#16775a}
+.quick-action,.app-panel,.profile-card,.profile-menu{border-color:#e2ece6;box-shadow:0 8px 28px #164b3808}
+.quick-action b{color:#164c3c}
+.balance-card strong{color:#f0d99e}
+.bottom-nav{border-color:#e1ebe5}
+.bottom-item.active{color:#138365}.bottom-item.active .bottom-icon{background:#e3f3e9}
+input:focus,select:focus,textarea:focus{border-color:#c49a45;box-shadow:0 0 0 3px #c49a4520}
+.theme-toggle{background:#eaf5ee;border-color:#d9e9dd;color:#176b53}
+.auth-brand .brandmark{box-shadow:0 8px 20px #135b4730}
+html[data-theme="dark"] .app-promo,html[data-theme="dark"] .balance-card,html[data-theme="dark"] .transfer-card{background:linear-gradient(135deg,#0b382c,#1a6048)}
+html[data-theme="dark"] .primary{background:linear-gradient(135deg,#d7b66c,#bd9345);color:#193b30}
