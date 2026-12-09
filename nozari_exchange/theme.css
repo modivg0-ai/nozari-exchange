@@ -116,3 +116,22 @@ input:focus,select:focus,textarea:focus{border-color:#c49a45;box-shadow:0 0 0 3p
 .auth-brand .brandmark{box-shadow:0 8px 20px #135b4730}
 html[data-theme="dark"] .app-promo,html[data-theme="dark"] .balance-card,html[data-theme="dark"] .transfer-card{background:linear-gradient(135deg,#0b382c,#1a6048)}
 html[data-theme="dark"] .primary{background:linear-gradient(135deg,#d7b66c,#bd9345);color:#193b30}
+
+/* User-requested interaction and settings refinements */
+.btn:hover,.btn:active,.quick-action:hover,.quick-action:active,.service:hover,.service:active{transform:none!important}
+.quick-action:active{transform:none!important}
+html.no-motion *,html.no-motion *::before,html.no-motion *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+html[data-font-scale="large"] body{font-size:1.08em}
+.settings-open{width:100%;font:inherit;text-align:right;background:transparent;border:0;cursor:pointer}
+.settings-panel{margin-top:14px}
+.settings-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.settings-heading h2{margin:0}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line);color:var(--ink)}
+.setting-row span{display:grid;gap:3px}
+.setting-row small{color:var(--muted);font-size:12px}
+.setting-row select{min-width:105px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.setting-row input[type="checkbox"]{width:20px;height:20px;accent-color:var(--green)}
+.settings-note{margin-top:16px;padding:14px;border-radius:12px;background:var(--paper);color:var(--ink)}
+.settings-note p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.settings-version{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 0}
+html[data-theme="dark"] .settings-note{background:#132a22}
