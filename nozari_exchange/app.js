@@ -206,6 +206,28 @@ if ($("#authForm")) {
       resend.disabled = false;
     }
   });
+  $("#forgotPassword")?.addEventListener("click", async () => {
+    const client = getClient();
+    if (!client) return;
+    const email = emailInput.value.trim();
+    if (!email) {
+      showError("ابتدا آدرس ایمیل خود را وارد کنید.");
+      emailInput.focus();
+      return;
+    }
+    const button = $("#forgotPassword");
+    button.disabled = true;
+    try {
+      const redirectTo = new URL("reset-password.html", location.href).href;
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+      showError("اگر این ایمیل در سامانه ثبت شده باشد، لینک بازیابی گذرواژه برای آن ارسال می‌شود. صندوق ورودی و پوشه هرزنامه را بررسی کنید.");
+    } catch (error) {
+      showError(error.message || "ارسال لینک بازیابی انجام نشد.");
+    } finally {
+      button.disabled = false;
+    }
+  });
   refreshAuthView();
 }
 
