@@ -135,3 +135,6 @@ html[data-font-scale="large"] body{font-size:1.08em}
 .settings-note p{margin:5px 0 0;color:var(--muted);font-size:13px}
 .settings-version{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 0}
 html[data-theme="dark"] .settings-note{background:#132a22}
+
+/* Disable press/hover displacement consistently across the customer UI */
+button:active,a:active,[role="button"]:active{transform:none!important;}
