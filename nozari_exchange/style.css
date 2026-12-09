@@ -196,3 +196,14 @@ input, textarea {
   }
   button, a, input, select, textarea { touch-action: manipulation; }
 }
+
+
+/* Prevent accidental horizontal page movement on touch screens */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+@media (max-width: 800px) {
+  .hero-art { max-width: 100%; }
+}
