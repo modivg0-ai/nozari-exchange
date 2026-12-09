@@ -1,4 +1,5 @@
 # The admin panel source is deployed from feature/user-requested-polish.
+# Keep this workflow commit-triggered so the latest admin-panel recovery fixes can be published.
 name: Deploy Nozari Exchange website to GitHub Pages
 
 on:
