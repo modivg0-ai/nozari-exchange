@@ -236,6 +236,42 @@ async function initializeDashboard(client) {
     document.querySelectorAll(".bottom-item").forEach((item) => item.classList.toggle("active", item.dataset.tab === tabId));
     window.scrollTo(0, 0);
   }
+  const settingsPanel = $("#settingsPanel");
+  const profileMenu = document.querySelector(".profile-menu");
+  const profileCard = document.querySelector(".profile-card");
+  const logoutButton = $("#logout");
+  const showSettings = (show) => {
+    if (settingsPanel) settingsPanel.hidden = !show;
+    if (profileMenu) profileMenu.hidden = show;
+    if (profileCard) profileCard.hidden = show;
+    if (logoutButton) logoutButton.hidden = show;
+    if (show) openAppTab("profileTab");
+  };
+  $("#openSettings")?.addEventListener("click", () => showSettings(true));
+  $("#backToProfile")?.addEventListener("click", () => showSettings(false));
+  const motionToggle = $("#motionToggle");
+  const noticeToggle = $("#noticeToggle");
+  const fontScale = $("#fontScale");
+  if (motionToggle) {
+    motionToggle.checked = localStorage.getItem("nozari-motion") !== "off";
+    document.documentElement.classList.toggle("no-motion", !motionToggle.checked);
+    motionToggle.addEventListener("change", () => {
+      localStorage.setItem("nozari-motion", motionToggle.checked ? "on" : "off");
+      document.documentElement.classList.toggle("no-motion", !motionToggle.checked);
+    });
+  }
+  if (noticeToggle) {
+    noticeToggle.checked = localStorage.getItem("nozari-notices") !== "off";
+    noticeToggle.addEventListener("change", () => localStorage.setItem("nozari-notices", noticeToggle.checked ? "on" : "off"));
+  }
+  if (fontScale) {
+    fontScale.value = localStorage.getItem("nozari-font-scale") || "normal";
+    document.documentElement.dataset.fontScale = fontScale.value;
+    fontScale.addEventListener("change", () => {
+      localStorage.setItem("nozari-font-scale", fontScale.value);
+      document.documentElement.dataset.fontScale = fontScale.value;
+    });
+  }
   $("#logout").addEventListener("click", async () => {
     await client.auth.signOut();
     location.replace("login.html");
