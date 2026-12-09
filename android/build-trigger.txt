@@ -1,3 +1,5 @@
 Trigger Android APK build after SDK setup fix.
 
 Rebuild with integrated admin panel - 2026-12-07
+
+Launcher icon updated: 0600c4709676bde46ba7cf5aaa45729cfa2b2e07
