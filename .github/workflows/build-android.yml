@@ -1,18 +1,16 @@
-name: Build Android APK
-# Rebuild after Android email-confirmation deep-link changes
-
+name: Build Android APKs
 on:
   push:
-    branches: [upload/nozari-pwa, feature/supabase-separated-apps]
+    branches: [upload/nozari-pwa, feature/supabase-separated-apps, feature/user-requested-polish]
     paths:
       - 'android/**'
+      - 'android-admin/**'
+      - 'admin-panel/**'
       - 'nozari_exchange/**'
       - '.github/workflows/build-android.yml'
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,17 +30,31 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-      - name: Package web app into Android assets
+      - name: Package customer web app
         run: |
           mkdir -p android/app/src/main/assets/www
           cp -R nozari_exchange/. android/app/src/main/assets/www/
-      - name: Build debug APK
+      - name: Package admin web app
+        run: |
+          mkdir -p android-admin/app/src/main/assets/admin
+          cp -R admin-panel/. android-admin/app/src/main/assets/admin/
+      - name: Build customer APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
-      - name: Upload APK
+      - name: Build admin APK
+        working-directory: android-admin
+        run: gradle --no-daemon assembleDebug
+      - name: Upload customer APK
         uses: actions/upload-artifact@v4
         with:
-          name: Nozari-Exchange-debug-apk
+          name: Nozari-Customer-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nozari-Admin-debug-apk
+          path: android-admin/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
