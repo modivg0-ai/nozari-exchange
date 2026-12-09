@@ -207,3 +207,7 @@ html, body {
 @media (max-width: 800px) {
   .hero-art { max-width: 100%; }
 }
+
+/* Brand image and password recovery control */
+.nozari-logo{display:block;width:min(280px,80vw);height:auto;margin:0 auto 14px;object-fit:contain}
+#forgotPassword{margin-top:10px}
