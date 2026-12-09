@@ -5,6 +5,7 @@ const workspace = document.querySelector("#workspace");
 const errorBox = document.querySelector("#login-error");
 const message = document.querySelector("#message");
 const list = document.querySelector("#requests");
+const recoveryButton = document.querySelector("#forgot-password");
 let supabase;
 
 function showError(error) { errorBox.textContent = error?.message || "خطا در اتصال. تنظیمات را بررسی کنید."; }
@@ -13,35 +14,51 @@ function setMessage(value) { message.textContent = value || ""; }
 if (!cfg || !cfg.url || !cfg.anonKey || cfg.url.includes("YOUR-PROJECT")) {
   showError({message:"تنظیمات اتصال به پایگاه داده کامل نیست."});
   document.querySelector("#login-form").querySelector("button").disabled = true;
+  recoveryButton.disabled = true;
 } else {
-  supabase = createClient(cfg.url, cfg.anonKey);
-  document.querySelector("#login-form").addEventListener("submit", signIn);
-  document.querySelector("#forgot-password").addEventListener("click", sendRecovery);
-  document.querySelector("#logout").addEventListener("click", signOut);
-  document.querySelector("#refresh").addEventListener("click", loadRequests);
-  supabase.auth.getSession().then(({data}) => data.session ? verifyAdmin() : null).catch(showError);
+  try {
+    supabase = createClient(cfg.url, cfg.anonKey);
+    document.querySelector("#login-form").addEventListener("submit", signIn);
+    recoveryButton.addEventListener("click", sendRecovery);
+    document.querySelector("#logout").addEventListener("click", signOut);
+    document.querySelector("#refresh").addEventListener("click", loadRequests);
+    supabase.auth.getSession().then(({data}) => data.session ? verifyAdmin() : null).catch(showError);
+  } catch (error) {
+    showError(error);
+    recoveryButton.disabled = true;
+  }
 }
 
-async function sendRecovery(event) {
-  event.preventDefault();
+async function sendRecovery() {
   errorBox.textContent = "";
-  const email = document.querySelector("#email").value.trim();
+  const emailInput = document.querySelector("#email");
+  const email = emailInput.value.trim();
   if (!email) {
     showError({message:"ابتدا ایمیل حساب مدیر را در کادر ایمیل وارد کنید."});
-    document.querySelector("#email").focus();
+    emailInput.focus();
     return;
   }
-  const redirectTo = new URL("reset-password.html", window.location.href).href;
-  const link = event.currentTarget;
-  link.style.pointerEvents = "none";
+  if (!emailInput.checkValidity()) {
+    showError({message:"لطفاً یک نشانی ایمیل معتبر وارد کنید."});
+    emailInput.focus();
+    return;
+  }
+  if (!supabase) {
+    showError({message:"اتصال سامانه آماده نیست. صفحه را تازه‌سازی کنید."});
+    return;
+  }
+  recoveryButton.disabled = true;
+  recoveryButton.textContent = "در حال ارسال لینک…";
   try {
+    const redirectTo = new URL("reset-password.html", window.location.href).href;
     const {error} = await supabase.auth.resetPasswordForEmail(email, {redirectTo});
     if (error) throw error;
-    showError({message:"اگر این ایمیل در سامانه ثبت شده باشد، لینک تغییر رمز برای آن ارسال می‌شود. پوشه هرزنامه را هم بررسی کنید."});
+    showError({message:"درخواست بازیابی ثبت شد. اگر این ایمیل در سامانه باشد، پیام ارسال می‌شود؛ پوشه هرزنامه را هم بررسی کنید."});
   } catch (error) {
     showError(error);
   } finally {
-    link.style.pointerEvents = "";
+    recoveryButton.disabled = false;
+    recoveryButton.textContent = "رمز عبورم را فراموش کرده‌ام";
   }
 }
 async function signIn(event) {
