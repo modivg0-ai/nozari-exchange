@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b3026">
   <title>پنل مدیریت | صرافی نظری</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261210">
 </head>
 <body>
   <main class="shell">
@@ -18,8 +18,8 @@
         <label>رمز عبور<input id="password" type="password" autocomplete="current-password" required></label>
         <button type="submit">ورود امن</button>
       </form>
-      <p><a id="forgot-password" href="reset-password.html">رمز عبورم را فراموش کرده‌ام</a></p>
-      <p id="login-error" class="error" role="alert"></p>
+      <p><button id="forgot-password" class="secondary" type="button">رمز عبورم را فراموش کرده‌ام</button></p>
+      <p id="login-error" class="error" role="alert" aria-live="polite"></p>
     </section>
     <section id="workspace" class="panel" hidden>
       <div class="bar"><div><h2>درخواست‌های مشتریان</h2><p id="who"></p></div><button id="logout" class="secondary">خروج</button></div>
@@ -29,7 +29,7 @@
     </section>
     <footer>این پنل فقط برای مدیریت درخواست‌هاست؛ تغییر وضعیت به معنی انتقال واقعی وجه نیست.</footer>
   </main>
-  <script src="config.js"></script>
-  <script type="module" src="admin.js"></script>
+  <script src="config.js?v=20261210"></script>
+  <script type="module" src="admin.js?v=20261210"></script>
 </body>
 </html>
