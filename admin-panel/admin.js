@@ -11,33 +11,67 @@ function showError(error) { errorBox.textContent = error?.message || "خطا د�
 function setMessage(value) { message.textContent = value || ""; }
 
 if (!cfg || !cfg.url || !cfg.anonKey || cfg.url.includes("YOUR-PROJECT")) {
-  showError({message:"ابتدا فایل config.js را از روی config.example.js بسازید و اطلاعات پروژه Supabase را وارد کنید."});
+  showError({message:"تنظیمات اتصال به پایگاه داده کامل نیست."});
   document.querySelector("#login-form").querySelector("button").disabled = true;
 } else {
   supabase = createClient(cfg.url, cfg.anonKey);
   document.querySelector("#login-form").addEventListener("submit", signIn);
+  document.querySelector("#forgot-password").addEventListener("click", sendRecovery);
   document.querySelector("#logout").addEventListener("click", signOut);
   document.querySelector("#refresh").addEventListener("click", loadRequests);
-  supabase.auth.getSession().then(({data}) => data.session ? verifyAdmin() : null);
+  supabase.auth.getSession().then(({data}) => data.session ? verifyAdmin() : null).catch(showError);
 }
 
+async function sendRecovery(event) {
+  event.preventDefault();
+  errorBox.textContent = "";
+  const email = document.querySelector("#email").value.trim();
+  if (!email) {
+    showError({message:"ابتدا ایمیل حساب مدیر را در کادر ایمیل وارد کنید."});
+    document.querySelector("#email").focus();
+    return;
+  }
+  const redirectTo = new URL("reset-password.html", window.location.href).href;
+  const link = event.currentTarget;
+  link.style.pointerEvents = "none";
+  try {
+    const {error} = await supabase.auth.resetPasswordForEmail(email, {redirectTo});
+    if (error) throw error;
+    showError({message:"اگر این ایمیل در سامانه ثبت شده باشد، لینک تغییر رمز برای آن ارسال می‌شود. پوشه هرزنامه را هم بررسی کنید."});
+  } catch (error) {
+    showError(error);
+  } finally {
+    link.style.pointerEvents = "";
+  }
+}
 async function signIn(event) {
-  event.preventDefault(); errorBox.textContent = "";
-  const {error} = await supabase.auth.signInWithPassword({
-    email: document.querySelector("#email").value.trim(),
-    password: document.querySelector("#password").value
-  });
-  if (error) return showError(error);
-  await verifyAdmin();
+  event.preventDefault();
+  errorBox.textContent = "";
+  const button = event.currentTarget.querySelector("button[type=submit]");
+  button.disabled = true;
+  try {
+    const {error} = await supabase.auth.signInWithPassword({
+      email: document.querySelector("#email").value.trim(),
+      password: document.querySelector("#password").value
+    });
+    if (error) throw error;
+    await verifyAdmin();
+  } catch (error) {
+    showError(error);
+  } finally {
+    button.disabled = false;
+  }
 }
 async function verifyAdmin() {
-  const {data:{user}} = await supabase.auth.getUser();
+  const {data:{user},error:userError} = await supabase.auth.getUser();
+  if (userError) throw userError;
   if (!user) return;
   const {data:profile,error} = await supabase.from("profiles").select("role,display_name").eq("id",user.id).single();
   if (error || profile?.role !== "admin") {
     await supabase.auth.signOut();
     loginBox.hidden = false; workspace.hidden = true;
-    return showError({message:"این حساب دسترسی مدیر ندارد. با مدیر سامانه تماس بگیرید."});
+    showError({message:"این حساب دسترسی مدیر ندارد. با مدیر سامانه تماس بگیرید."});
+    return;
   }
   loginBox.hidden = true; workspace.hidden = false;
   document.querySelector("#who").textContent = profile.display_name || user.email;
