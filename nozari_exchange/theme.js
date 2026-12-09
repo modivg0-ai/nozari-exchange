@@ -1,25 +1,21 @@
 (() => {
   const KEY = "nozari-theme";
-  const saved = localStorage.getItem(KEY);
-  const initial = saved === "dark" ? "dark" : "light";
-  document.documentElement.dataset.theme = initial;
-  const paint = (mode, button) => {
-    document.documentElement.dataset.theme = mode;
-    localStorage.setItem(KEY, mode);
-    if (button) {
-      button.textContent = mode === "dark" ? "☀️ حالت روشن" : "🌙 حالت تاریک";
-      button.setAttribute("aria-label", mode === "dark" ? "فعال‌کردن حالت روشن" : "فعال‌کردن حالت تاریک");
-      button.setAttribute("aria-pressed", String(mode === "dark"));
-    }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mode === "dark" ? "#10231d" : "#138365");
+  const getSaved = () => localStorage.getItem(KEY) === "dark" ? "dark" : "light";
+  const apply = (mode) => {
+    const safeMode = mode === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = safeMode;
+    localStorage.setItem(KEY, safeMode);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", safeMode === "dark" ? "#10231d" : "#138365");
+    const select = document.querySelector("#themeSelect");
+    if (select && select.value !== safeMode) select.value = safeMode;
   };
+  window.setNozariTheme = apply;
+  apply(getSaved());
   document.addEventListener("DOMContentLoaded", () => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "theme-toggle";
-    button.addEventListener("click", () => paint(document.documentElement.dataset.theme === "dark" ? "light" : "dark", button));
-    const host = document.querySelector(".actions") || document.querySelector(".app-header") || document.querySelector(".auth-brand") || document.body;
-    host.append(button);
-    paint(document.documentElement.dataset.theme || "light", button);
+    const select = document.querySelector("#themeSelect");
+    if (select) {
+      select.value = getSaved();
+      select.addEventListener("change", () => apply(select.value));
+    }
   });
 })();
