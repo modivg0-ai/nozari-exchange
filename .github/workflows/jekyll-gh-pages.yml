@@ -19,11 +19,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout website source branch
+      - name: Checkout website and admin panel source
         uses: actions/checkout@v4
         with:
-          ref: feature/supabase-separated-apps
+          ref: feature/user-requested-polish
           path: nozari-source
+
+      - name: Add the separate admin panel to the published site
+        run: cp -R ./nozari-source/admin-panel ./nozari-source/nozari_exchange/admin-panel
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
