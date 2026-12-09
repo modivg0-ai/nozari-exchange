@@ -170,7 +170,7 @@ if ($("#authForm")) {
         if (mode === "register") {
           const { data, error } = await client.auth.signUp({
             email, password,
-            options: { emailRedirectTo: "nozari://auth-callback" }
+            options: { emailRedirectTo: location.protocol === "https:" ? new URL("./login.html", location.href).href : "nozari://auth-callback" }
           });
           if (error) throw error;
           if (data.session) location.href = "dashboard.html";
