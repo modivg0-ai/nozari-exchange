@@ -49,3 +49,5 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v5
+
+# Publish updated logo and customer password recovery page, 2026-12-09.
