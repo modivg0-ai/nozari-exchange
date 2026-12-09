@@ -57,7 +57,7 @@ async function loadRequests() {
     const status = document.createElement("span"); status.textContent = item.status;
     top.append(title,status);
     const detail = document.createElement("p"); detail.className = "muted";
-    detail.textContent = [item.amount + " " + item.currency,item.country,item.recipient,item.recipient_phone,item.payout_method].filter(Boolean).join(" · ");
+    detail.textContent = [item.amount + " " + item.currency,item.country,item.recipient,item.recipient_phone,item.payment_method].filter(Boolean).join(" · ");
     const controls = document.createElement("div"); controls.className = "controls";
     const select = document.createElement("select");
     for (const s of ["در انتظار بررسی","در حال بررسی","تکمیل شد","رد شد"]) {
